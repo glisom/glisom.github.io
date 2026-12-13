@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Math Run: mental math while you run</title>
+    <meta
+      name="description"
+      content="Math Run is a workout game for iPhone and Apple Watch. Math problems pop up mid-run, and your heart rate multiplies the points."
+    />
+    <link rel="canonical" href="https://grantisom.com/math-run/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Grant Isom" />
+    <meta property="og:title" content="Math Run: mental math while you run" />
+    <meta
+      property="og:description"
+      content="Problems pop up mid-run. Your heart rate multiplies the points."
+    />
+    <meta property="og:url" content="https://grantisom.com/math-run/" />
+    <meta property="og:image" content="https://grantisom.com/math-run/img/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#34c759" />
+    <link rel="icon" href="img/icon-180.png" />
+    <link rel="apple-touch-icon" href="img/icon-180.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="/math-run/"
+          ><img src="img/icon.png" alt="" data-decorative="true" /><span>Math Run</span></a
+        >
+        <nav aria-label="Math Run">
+          <a class="hide-sm" href="#try">Try one</a>
+          <a class="hide-sm" href="#how">How it works</a>
+          <a href="support/">Support</a>
+          <a href="privacy/">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <h1><span class="sticker">Math Run</span></h1>
+            <p class="lede">
+              Your legs are working. Now make your brain keep up.
+            </p>
+            <span class="store" aria-label="Coming soon to the App Store">
+              <span><small>Coming soon to the</small>App Store</span>
+            </span>
+          </div>
+          <div class="hero-art">
+            <img
+              class="mascot"
+              src="img/mascot-run.webp"
+              alt="The Math Run mascot, a plus sign with legs, running"
+            />
+            <div class="phone">
+              <img
+                src="img/screen-02b-problem.webp"
+                alt="A problem on the iPhone mid-run: 89 minus 6 times 8, with four answers to tap"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="try" id="try">
+        <div class="wrap">
+          <div class="try-copy">
+            <p class="kicker">Try one</p>
+            <h2>The harder you push, the more it's worth.</h2>
+            <p class="intro">
+              In a run, a problem arrives with a tap on the wrist and is read
+              aloud. You tap an answer or just say it. Your heart-rate zone
+              multiplies the points, and a quick answer keeps its full value.
+            </p>
+            <ul>
+              <li>Pick your zone below. Zone 5 is worth three times zone 1.</li>
+              <li>Answer fast: after the first quarter of the ring, points start to fall.</li>
+              <li>A wrong answer costs you, so don't guess.</li>
+            </ul>
+          </div>
+
+          <div class="game" aria-live="polite">
+            <div class="game-top">
+              <div class="ring" id="ring" data-s="30"></div>
+              <span>Level 5</span>
+              <div class="total"><small>TOTAL</small><b id="total">0</b></div>
+            </div>
+            <p class="problem" id="problem">Ready?</p>
+            <div class="tiles" id="tiles">
+              <button type="button">Go</button>
+              <button type="button">Go</button>
+              <button type="button">Go</button>
+              <button type="button">Go</button>
+            </div>
+            <p class="flash" id="flash"></p>
+            <div class="zones">
+              <p>Your heart rate right now</p>
+              <div class="zones-row" id="zones">
+                <button type="button" style="background: var(--z1)" data-m="1" aria-pressed="false">Z1<span>1×</span></button>
+                <button type="button" style="background: var(--z2)" data-m="1.25" aria-pressed="false">Z2<span>1.25×</span></button>
+                <button type="button" style="background: var(--z3)" data-m="1.5" aria-pressed="false">Z3<span>1.5×</span></button>
+                <button type="button" style="background: var(--z4)" data-m="2" aria-pressed="true">Z4<span>2×</span></button>
+                <button type="button" style="background: var(--z5)" data-m="3" aria-pressed="false">Z5<span>3×</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <div class="wrap">
+          <p class="kicker">How it works</p>
+          <h2>Press Start. Run like normal.</h2>
+          <p class="intro">
+            Math Run starts a real workout, with heart rate, distance, pace and
+            your route, and saves it to Apple Health. The math happens on top.
+          </p>
+          <div class="steps">
+            <div class="step">
+              <div class="phone">
+                <img src="img/screen-01-run.webp" alt="The Run screen, with activities to pick and a Start button" />
+              </div>
+              <span class="sticker num">1</span>
+              <h3>Pick a workout</h3>
+              <p>Run, walk, ride, row or HIIT, indoors or out. Choose a problem pack, or let Mixed surprise you.</p>
+            </div>
+            <div class="step">
+              <div class="phone">
+                <img src="img/screen-03-live.webp" alt="The live workout screen showing time, distance, heart rate and score" />
+              </div>
+              <span class="sticker num">2</span>
+              <h3>Problems pop up</h3>
+              <p>At random moments, a problem arrives. Tap one of four answers, or say it out loud.</p>
+            </div>
+            <div class="step">
+              <div class="phone">
+                <img src="img/screen-04-correct.webp" alt="A right answer: plus 100 points, up to the next level" />
+              </div>
+              <span class="sticker num">3</span>
+              <h3>Climb the levels</h3>
+              <p>Two right in a row and you go up. Miss one and you step down. Ten levels, from 47 + 38 to 34 × 27.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <p class="kicker">Real-life math</p>
+          <h2>Not flashcards.</h2>
+          <p class="intro">
+            Tips, bill splits, percent off, minutes between two times, pace and
+            speed, plus every kind of plain arithmetic.
+          </p>
+          <div class="features">
+            <div class="feature feature--green">
+              <h3>A daily challenge</h3>
+              <p>Ten problems, the same for everyone in the world, every day. See where you land on Game Center.</p>
+              <img src="img/mascot-medal.webp" alt="" data-decorative="true" />
+            </div>
+            <div class="feature">
+              <h3>Built for Apple Watch</h3>
+              <p>Leave the phone at home. The whole game runs on your wrist.</p>
+              <img src="img/mascot-wave.webp" alt="" data-decorative="true" />
+            </div>
+            <div class="feature">
+              <h3>20 badges to earn</h3>
+              <p>From your first right answer to a whole session in the red, with colour themes to unlock.</p>
+              <img src="img/mascot-cheer.webp" alt="" data-decorative="true" />
+            </div>
+            <div class="feature">
+              <h3>Weak Spots</h3>
+              <p>A pack that drills whatever has been going worst for you lately.</p>
+              <img src="img/mascot-point.webp" alt="" data-decorative="true" />
+            </div>
+            <div class="feature">
+              <h3>Strava and Health</h3>
+              <p>Every session is a workout in Apple Health, and can go to Strava with your score.</p>
+              <img src="img/mascot-climb.webp" alt="" data-decorative="true" />
+            </div>
+            <div class="feature feature--green">
+              <h3>No account. No ads.</h3>
+              <p>No tracking either. Your sessions stay on your devices.</p>
+              <img src="img/mascot-fire.webp" alt="" data-decorative="true" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="effort">
+        <div class="wrap">
+          <div>
+            <p class="kicker">Insights</p>
+            <h2>See how effort changes your mind.</h2>
+            <p class="intro">
+              Insights shows how many you get right in each heart-rate zone,
+              which kinds of problem cost you most, and how your accuracy holds
+              up as you tire. Your Top Ten, the best ten answers you give in
+              zone 2 or higher, is your score.
+            </p>
+            <div class="multipliers" aria-label="Points multiplier by heart-rate zone">
+              <span style="background: var(--z1)">Z1 1×</span>
+              <span style="background: var(--z2)">Z2 1.25×</span>
+              <span style="background: var(--z3)">Z3 1.5×</span>
+              <span style="background: var(--z4)">Z4 2×</span>
+              <span style="background: var(--z5)">Z5 3×</span>
+            </div>
+          </div>
+          <div class="phones">
+            <div class="phone">
+              <img src="img/screen-10-insights.webp" alt="Insights: right answers by heart-rate zone" />
+            </div>
+            <div class="phone">
+              <img src="img/screen-08-bests.webp" alt="Bests: best Top Ten score, highest level and achievements" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="wrap">
+          <img class="mascot" src="img/mascot-sweat.webp" alt="" data-decorative="true" />
+          <h2><span class="sticker">Coming soon</span></h2>
+          <p>Math Run is free, for iPhone and Apple Watch.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>Math Run is made by <a href="/">Grant Isom</a>.</span>
+        <nav aria-label="Math Run pages">
+          <a href="support/">Support</a>
+          <a href="privacy/">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      // A taste of a session: level-5-style problems scored the way the app scores them.
+      // Right: 10 × level × multiplier, falling to half as the ring runs out after its
+      // first quarter. Wrong: −5 × level × multiplier.
+      const level = 5;
+      const limit = 30;
+      const $ = (id) => document.getElementById(id);
+      const tiles = [...$('tiles').children];
+      let multiplier = 2;
+      let total = 0;
+      let answer = null;
+      let started = 0;
+      let timer = 0;
+      let busy = false;
+
+      const pick = (list) => list[Math.floor(Math.random() * list.length)];
+      const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+      function make() {
+        const kind = pick(['add', 'sub', 'mul', 'tip', 'off', 'mix']);
+        if (kind === 'add') {
+          const a = between(120, 880), b = between(120, 880);
+          return [`${a} + ${b}`, a + b];
+        }
+        if (kind === 'sub') {
+          const a = between(300, 990), b = between(110, a - 50);
+          return [`${a} − ${b}`, a - b];
+        }
+        if (kind === 'mul') {
+          const a = between(12, 29), b = between(3, 9);
+          return [`${a} × ${b}`, a * b];
+        }
+        if (kind === 'tip') {
+          const p = pick([10, 15, 20, 25]);
+          const bill = between(4, 19) * (p === 15 ? 20 : p === 25 ? 4 : 10);
+          return [`${bill} + ${p}% tip`, bill + (bill * p) / 100];
+        }
+        if (kind === 'off') {
+          const p = pick([10, 20, 25, 50]);
+          const price = between(3, 18) * (p === 25 ? 4 : 10);
+          return [`${price} − ${p}% off`, price - (price * p) / 100];
+        }
+        const a = between(40, 99), b = between(3, 9), c = between(3, 9);
+        return [`${a} − ${b} × ${c}`, a - b * c];
+      }
+
+      function choices(right) {
+        const near = [right + 1, right - 1, right + 10, right - 10, right + 2, right - 9, right + 11];
+        const set = new Set([right]);
+        while (set.size < 4) {
+          const v = pick(near);
+          if (v > 0) set.add(v);
+        }
+        return [...set].sort(() => Math.random() - 0.5);
+      }
+
+      function next() {
+        const [text, right] = make();
+        answer = right;
+        $('problem').textContent = text;
+        choices(right).forEach((value, i) => {
+          tiles[i].textContent = value;
+          tiles[i].className = '';
+        });
+        $('flash').textContent = '';
+        started = performance.now();
+        busy = false;
+        clearInterval(timer);
+        timer = setInterval(tick, 100);
+        tick();
+      }
+
+      function tick() {
+        const left = Math.max(0, limit - (performance.now() - started) / 1000);
+        $('ring').style.setProperty('--p', left / limit);
+        $('ring').dataset.s = Math.ceil(left);
+        if (left <= 0) finish(null);
+      }
+
+      function finish(button) {
+        if (busy) return;
+        busy = true;
+        clearInterval(timer);
+        const seconds = (performance.now() - started) / 1000;
+        const full = limit / 4;
+        let points = 0;
+        if (button === null) {
+          $('flash').textContent = 'Missed it. No points.';
+        } else if (Number(button.textContent) === answer) {
+          const late = Math.min(Math.max(seconds - full, 0), limit - full);
+          points = Math.round(10 * level * multiplier * (1 - late / (2 * (limit - full))));
+          button.className = 'right';
+          $('flash').textContent = `+${points}`;
+          $('flash').style.color = 'var(--green)';
+        } else {
+          points = -Math.round(5 * level * multiplier);
+          button.className = 'wrong';
+          tiles.find((t) => Number(t.textContent) === answer).className = 'right';
+          $('flash').textContent = `${points}`;
+          $('flash').style.color = 'var(--z5)';
+        }
+        total += points;
+        $('total').textContent = total.toLocaleString();
+        setTimeout(next, 1400);
+      }
+
+      tiles.forEach((tile) =>
+        tile.addEventListener('click', () => (answer === null ? next() : finish(tile))),
+      );
+      $('zones').addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        multiplier = Number(button.dataset.m);
+        for (const b of $('zones').children) b.setAttribute('aria-pressed', b === button);
+      });
+    </script>
+  </body>
+</html>
