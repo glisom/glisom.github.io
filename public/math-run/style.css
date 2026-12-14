@@ -184,6 +184,17 @@ img {
   color: var(--muted);
 }
 
+.store:hover {
+  transform: translateY(-2px);
+}
+
+.store-note {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
 .store i {
   font-size: 30px;
   font-style: normal;
@@ -581,6 +592,10 @@ h2 {
 .cta p {
   font-weight: 800;
   font-size: 21px;
+}
+
+.cta .store {
+  margin-top: 8px;
 }
 
 footer {
