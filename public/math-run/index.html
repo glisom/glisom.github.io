@@ -48,7 +48,7 @@
             <p class="lede">
               Your legs are working. Now make your brain keep up.
             </p>
-            <a class="store" href="https://apps.apple.com/app/id6844613183">
+            <a class="store" href="https://apps.apple.com/app/apple-store/id6844613183?pt=613243&amp;ct=site&amp;mt=8">
               <span><small>Download on the</small>App Store</span>
             </a>
             <p class="store-note">Free, for iPhone and Apple Watch.</p>
@@ -229,7 +229,7 @@
           <img class="mascot" src="img/mascot-sweat.webp" alt="" data-decorative="true" />
           <h2><span class="sticker">Get it now</span></h2>
           <p>Math Run is free on the App Store, for iPhone and Apple Watch.</p>
-          <a class="store" href="https://apps.apple.com/app/id6844613183">
+          <a class="store" href="https://apps.apple.com/app/apple-store/id6844613183?pt=613243&amp;ct=site&amp;mt=8">
             <span><small>Download on the</small>App Store</span>
           </a>
           <p class="store-note">
@@ -249,6 +249,20 @@
         </nav>
       </div>
     </footer>
+
+    <script>
+      // Which post or ad sent the visitor. A link to this page that ends ?ct=name passes
+      // the name on to the App Store buttons, and Apple counts installs by it in App
+      // Analytics. Without one the buttons say "site". Nothing is kept or sent from here.
+      const campaign = new URLSearchParams(location.search).get('ct');
+      if (campaign && /^[A-Za-z0-9-]{1,30}$/.test(campaign)) {
+        for (const link of document.querySelectorAll('a.store[href*="apps.apple.com"]')) {
+          const url = new URL(link.href);
+          url.searchParams.set('ct', campaign);
+          link.href = url.href;
+        }
+      }
+    </script>
 
     <script>
       // A taste of a session: level-5-style problems scored the way the app scores them.
