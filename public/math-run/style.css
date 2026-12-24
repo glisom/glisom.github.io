@@ -603,6 +603,12 @@ h2 {
   margin-top: 8px;
 }
 
+/* The beta, under the App Store button: the hero's label, centred. */
+.cta .store-note {
+  margin: 18px auto 0;
+  font-size: 15px;
+}
+
 footer {
   padding: 34px 0 44px;
   color: var(--muted);
@@ -743,6 +749,15 @@ details[open] summary {
     gap: 12px;
     font-size: 15px;
     padding: 8px 14px;
+  }
+
+  /* Two phones side by side are wider than a phone's screen: let them shrink to fit. */
+  .effort .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .effort .phone {
+    min-width: 0;
   }
 }
 
