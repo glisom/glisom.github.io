@@ -750,6 +750,15 @@ details[open] summary {
     font-size: 15px;
     padding: 8px 14px;
   }
+
+  /* Two phones side by side are wider than a phone's screen: let them shrink to fit. */
+  .effort .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .effort .phone {
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
