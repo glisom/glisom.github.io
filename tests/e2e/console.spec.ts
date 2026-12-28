@@ -381,6 +381,73 @@ test.describe('on a 375 by 812 phone', () => {
     expect(await fitsWidth()).toBe(true);
   });
 
+  test('a link chosen with the A button is followed when the finger lifts', async ({
+    page,
+  }) => {
+    // One browser is enough, and this test has to sit still for five seconds.
+    test.skip(test.info().project.name !== 'phone');
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.assign(window, { __seen: seen });
+      const active = () => navigator.userActivation.isActive;
+      const onButton = (event: Event) =>
+        event.target instanceof Element && !!event.target.closest('[data-btn]');
+      addEventListener(
+        'pointerdown',
+        (event) => onButton(event) && seen.push(`finger down, ${active()}`),
+        true,
+      );
+      addEventListener(
+        'pointerup',
+        (event) => onButton(event) && seen.push('finger up'),
+        true,
+      );
+      addEventListener(
+        'click',
+        (event) => {
+          if (!(event.target instanceof Element)) return;
+          if (!event.target.closest('a.link-row')) return;
+          // Nothing needs to open: what counts is when the link was clicked.
+          event.preventDefault();
+          seen.push(`link clicked, ${active()}`);
+        },
+        true,
+      );
+    });
+    await openConsole(page, '/#contact');
+    await expect(page.locator('.screen-link a.link-row')).toHaveCount(5);
+    const box = (await page.locator('[data-btn="a"]').boundingBox())!;
+    const finger = {
+      x: Math.round(box.x + box.width / 2),
+      y: Math.round(box.y + box.height / 2),
+    };
+
+    // A browser follows a link from a script only while it is handling
+    // something the user did. Playwright's own page scripts count as that for
+    // five seconds, and its tap() arrives all at once. So wait the five
+    // seconds out, then put the finger down and lift it as two events, the
+    // way a real one arrives.
+    await page.waitForTimeout(5_500);
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [finger],
+    });
+    await page.waitForTimeout(150);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+
+    // Down is not the user's doing yet (false); the link waits for the lift,
+    // where it is (true) and the browser will follow it.
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { __seen: string[] }).__seen),
+      )
+      .toEqual(['finger down, false', 'finger up', 'link clicked, true']);
+  });
+
   test('the folding console has two equal halves, a barrel hinge and the XP name', async ({
     page,
   }) => {

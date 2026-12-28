@@ -1,3 +1,4 @@
+import { fingerLost, fingerUp, pointerDown } from './gesture';
 import type { Button } from './types';
 
 const KEYS: Record<string, Button> = {
@@ -51,6 +52,8 @@ export class Input {
   onRelease: (button: Button) => void = () => {};
   /** Lets the console light up the matching on-screen button. */
   onChange: (button: Button, held: boolean) => void = () => {};
+  /** A finger has lifted off a button: the first moment a touch counts as the user's doing. */
+  onLift: () => void = () => {};
   /** Return false to let a key through to the page (typing, open dialogs). */
   accepts: (event: KeyboardEvent) => boolean = () => true;
 
@@ -111,18 +114,31 @@ export class Input {
       element.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         element.setPointerCapture(event.pointerId);
-        this.press(button, source);
+        // A finger going down is not yet the user's doing, as a mouse button
+        // is, so a link it chooses waits for the lift: see gesture.ts.
+        pointerDown(source, event.pointerType, () =>
+          this.press(button, source),
+        );
       });
       const lift = () => this.release(button, source);
-      element.addEventListener('pointerup', lift);
-      element.addEventListener('pointercancel', lift);
+      element.addEventListener('pointerup', (event) => {
+        lift();
+        if (event.pointerType === 'mouse') return;
+        this.onLift();
+        fingerUp(source, false);
+      });
+      element.addEventListener('pointercancel', () => {
+        lift();
+        fingerLost(source);
+      });
       element.addEventListener('lostpointercapture', lift);
       element.addEventListener('contextmenu', (event) =>
         event.preventDefault(),
       );
-      // Enter or Space on a focused button arrives as a click with no pointer.
       element.addEventListener('click', (event) => {
-        if (event.detail !== 0) return;
+        // A tap ends in a click, which every browser counts as the user's.
+        if (event.detail !== 0) return fingerUp(source, true);
+        // Enter or Space on a focused button arrives as a click with no pointer.
         this.press(button, 'activate');
         this.release(button, 'activate');
       });

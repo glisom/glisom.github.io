@@ -520,6 +520,8 @@ class GrantBoy {
       this.running?.press?.(button, repeat);
     };
     input.onRelease = (button) => this.running?.release?.(button);
+    // A touch browser refuses to start sound while the finger is still down.
+    input.onLift = () => this.sound.unlock();
     input.bindKeyboard();
     input.bindButtons(this.gba);
 

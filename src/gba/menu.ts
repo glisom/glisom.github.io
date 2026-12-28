@@ -1,3 +1,4 @@
+import { choose } from './gesture';
 import type { Sound } from './types';
 
 interface MenuOptions {
@@ -11,7 +12,8 @@ interface MenuOptions {
 /**
  * One selection shared by every way of pointing at an item: d-pad, mouse
  * hover, touch and keyboard focus. The items are real links or buttons, so
- * "press A" is just a click on the selected one.
+ * "press A" is just a click on the selected one, made when the browser will
+ * honor it (see gesture.ts).
  */
 export class Menu {
   index = 0;
@@ -69,7 +71,7 @@ export class Menu {
 
   activate(): void {
     this.options.sound.play('select');
-    this.current?.click();
+    if (this.current) choose(this.current);
   }
 
   private reveal(item: HTMLElement): void {
