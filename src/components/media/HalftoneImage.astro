@@ -73,4 +73,23 @@ const {
   .halftone-image--fine :global(img) {
     filter: grayscale(1) contrast(4) brightness(0.92);
   }
+
+  /*
+   * At night the paper is dark, so the print turns round: pale ink, and the
+   * artwork's black drops into the paper instead of its white.
+   */
+  @media (prefers-color-scheme: dark) {
+    .halftone-image :global(img) {
+      /*
+       * Flipped, the artwork's off-white paper is a faint grey. Brightening
+       * lifts the pale linework and the contrast takes that grey to black.
+       */
+      filter: invert(1) hue-rotate(180deg) brightness(1.5) contrast(1.2);
+      mix-blend-mode: screen;
+    }
+    /* Drawn on black already. */
+    .halftone-image--dark :global(img) {
+      filter: contrast(1.15);
+    }
+  }
 </style>

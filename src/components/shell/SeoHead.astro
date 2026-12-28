@@ -17,6 +17,9 @@ const {
   themeColor = '#ffc93c',
 } = Astro.props as BaseLayoutProps & { themeColor?: string };
 
+/* The desk at night: --desk in the dark set of tokens.css. */
+const nightColor = '#0d0b24';
+
 const canonicalUrl = resolveCanonicalUrl(canonicalPath, canonicalOverride);
 const socialImageUrl = new URL(
   socialImage ?? defaultSocialImage.src,
@@ -49,7 +52,16 @@ const serializedArticleJsonLd = articleJsonLd
 ---
 
 <meta charset="utf-8" />
-<meta name="theme-color" content={themeColor} />
+<meta
+  name="theme-color"
+  content={themeColor}
+  media="(prefers-color-scheme: light)"
+/>
+<meta
+  name="theme-color"
+  content={nightColor}
+  media="(prefers-color-scheme: dark)"
+/>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={metadataDescription} />

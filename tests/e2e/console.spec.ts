@@ -450,3 +450,83 @@ test('only the folding console is called the XP', async ({ page }) => {
   await expect(page.locator('.gba-wordmark b')).toBeHidden();
   await expect(page.locator('.gba-shell-sp')).toBeHidden();
 });
+
+/** The opacity of the light the screen throws on the console round it. */
+function screenGlow(page: Page): Promise<string> {
+  return page
+    .locator('.gba-lens')
+    .evaluate((lens) => getComputedStyle(lens, '::before').opacity);
+}
+
+test('by day the desk is yellow and the screen throws no light', async ({
+  page,
+}) => {
+  await openConsole(page, '/');
+
+  expect(
+    await page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+  ).toBe('rgb(255, 201, 60)');
+  expect(
+    await page
+      .locator('.gba-lens')
+      .evaluate((lens) => getComputedStyle(lens, '::before').content),
+  ).toBe('none');
+});
+
+test.describe('when the browser asks for dark', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('the desk goes dark, the screen keeps its day colors, and its glow goes out with the power', async ({
+    page,
+  }) => {
+    await openConsole(page, '/');
+
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      ),
+    ).toBe('rgb(13, 11, 36)');
+    // Pale ink on the desk, the day's dark ink on the lit screen.
+    await expect(page.locator('.nameplate h1')).toHaveCSS(
+      'color',
+      'rgb(239, 236, 255)',
+    );
+    await expect(page.locator('.lcd')).toHaveCSS('color', 'rgb(27, 22, 64)');
+    await expect(page.locator('.lcd')).toHaveCSS(
+      'background-color',
+      'rgb(251, 251, 246)',
+    );
+
+    await expect.poll(() => screenGlow(page)).toBe('1');
+    await page.locator('[data-power]').click();
+    await expect(page.locator('[data-gba]')).toHaveClass(/is-off/);
+    await expect.poll(() => screenGlow(page)).toBe('0');
+    await page.locator('[data-power]').click();
+    await expect.poll(() => screenGlow(page)).toBe('1');
+  });
+
+  test('the booklet and a post are pale ink on dark paper', async ({
+    page,
+  }) => {
+    await openConsole(page, '/');
+    await page.locator('details[data-booklet] > summary').click();
+    await expect(page.locator('.booklet-pages')).toHaveCSS(
+      'background-color',
+      'rgb(23, 20, 47)',
+    );
+    await expect(page.locator('.booklet-pages')).toHaveCSS(
+      'color',
+      'rgb(239, 236, 255)',
+    );
+
+    await page.goto('/2026/09/01/vampire.html');
+    await expect(page.locator('.site-frame')).toHaveCSS(
+      'background-color',
+      'rgb(23, 20, 47)',
+    );
+    await expect(page.locator('.article-masthead h1')).toHaveCSS(
+      'color',
+      'rgb(239, 236, 255)',
+    );
+  });
+});

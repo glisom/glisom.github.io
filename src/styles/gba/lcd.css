@@ -4,6 +4,15 @@
  * --k, so every size in this file is a count of on-screen pixels.
  */
 
+/*
+ * The screen is lit, so it keeps the day's ink at night while the page round
+ * it goes dark. These are the day values of the same names in tokens.css.
+ */
+.gba-screen {
+  --ink: #1b1640;
+  --indigo: #5a4fb0;
+}
+
 .lcd {
   position: absolute;
   top: 0;

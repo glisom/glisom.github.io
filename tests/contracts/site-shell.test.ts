@@ -29,9 +29,11 @@ function page(output: string) {
   return loaded;
 }
 
+/** A selector's declarations outside any media query: the day's look. */
 function declarationsFor(selector: string): Record<string, string> {
   const declarations: Record<string, string> = {};
   builtStyles.walkRules((rule) => {
+    if (rule.parent?.type !== 'root') return;
     if (!rule.selectors.includes(selector)) return;
     rule.walkDecls((declaration) => {
       declarations[declaration.prop] = declaration.value;
@@ -131,14 +133,17 @@ describe('built reading-page shell', () => {
     });
   });
 
-  it('uses a light document, the desk colour as browser chrome, and footer social links', () => {
+  it('uses a light document by day, the desk colour as browser chrome, and footer social links', () => {
     const tokens = declarationsFor(':root');
     expect(tokens['color-scheme']).toBe('light');
     for (const { output } of READING_PAGES) {
       const { $ } = page(output);
-      expect($('meta[name="theme-color"]').attr('content'), output).toBe(
-        tokens['--sun'],
-      );
+      expect(
+        $(
+          'meta[name="theme-color"][media="(prefers-color-scheme: light)"]',
+        ).attr('content'),
+        output,
+      ).toBe(tokens['--desk']);
       expect(
         $('.site-footer nav[aria-label="Social links"] a'),
         output,
