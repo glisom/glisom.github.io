@@ -150,7 +150,7 @@ const SPOTS: Record<string, Spot> = {
     id: 'limelight',
     pages: [
       'Limelight. This is where Grant works today.',
-      "He's the Founding AI Engineer, building agents that handle real customer workflows reliably.",
+      "He's the Founding AI Engineer, building agents for B2B creators and influencer marketing.",
     ],
   },
   groundwork: {
@@ -165,13 +165,6 @@ const SPOTS: Record<string, Spot> = {
   fountain: {
     id: 'fountain',
     pages: ['Kansas City, Missouri. City of Fountains, and home base.'],
-  },
-  local: {
-    id: 'local',
-    pages: [
-      'Lately Grant is writing about AI and building agents at Limelight.',
-      'His daily setup is Hermes Agent and Obsidian.',
-    ],
   },
   watches: {
     id: 'watches',
@@ -201,13 +194,6 @@ const COACH: HeroPalette = {
   shirt: '#ffffff',
   shade: '#c9cfdd',
   pants: '#1d5fa8',
-};
-const LOCAL: HeroPalette = {
-  hair: '#d9a441',
-  skin: '#f2c9a0',
-  shirt: '#e04b3a',
-  shade: '#a82f2f',
-  pants: '#3b3f52',
 };
 
 /** Deterministic noise so the grass looks the same on every visit. */
@@ -479,7 +465,6 @@ export function createQuest(): Cart {
     block(41, 11, 'cabinet');
 
     block(12, 12, 'coach');
-    block(17, 10, 'local');
   }
 
   function sprite(
@@ -774,11 +759,6 @@ export function createQuest(): Cart {
         sprite('left', 0, COACH, 'coach'),
         12 * T - camX,
         12 * T - camY,
-      );
-      g.drawImage(
-        sprite('down', 0, LOCAL, 'local'),
-        17 * T - camX,
-        10 * T - camY,
       );
 
       const step = player.moving

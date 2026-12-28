@@ -4,7 +4,6 @@
  * engines, screen readers and anyone without JavaScript read, and it doubles
  * as the manual for people who would rather not play for their links.
  */
-import { NOW_ITEMS } from '../../data/now';
 import reading from '../../data/reading.json';
 import { SOCIAL_LINKS } from '../../data/social';
 import {
@@ -108,15 +107,6 @@ const count = (value: number) => value.toLocaleString('en-US');
       Outside of software, I’m a dad and a tennis player. I’m also a watch
       collector and coffee snob, like all dads in their 30s.
     </p>
-    <ul>
-      {
-        NOW_ITEMS.map((item) => (
-          <li>
-            {item.eyebrow} right now: {item.title}
-          </li>
-        ))
-      }
-    </ul>
 
     <h3 id="booklet-blog">Blog</h3>
     <ul>
