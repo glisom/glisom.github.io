@@ -88,6 +88,10 @@ class GrantBoy {
   private suppressClick = false;
   private zoom = 0;
   private zoomMove: Animation | null = null;
+  /** The phone model's lid: 0 is open, 1 is shut, and it can rest nowhere else. */
+  private fold = 0;
+  private folded = false;
+  private foldFrame = 0;
 
   constructor(scene: HTMLElement) {
     this.scene = scene;
@@ -111,6 +115,7 @@ class GrantBoy {
     this.bindTools();
     this.bindBooklet();
     this.bindTilt();
+    this.bindFold();
 
     const shell = recall('shell');
     if (shell) this.setShell(shell);
@@ -289,6 +294,7 @@ class GrantBoy {
     if (!meta) return;
     if (this.inserted === id) return;
     if (this.inserted) this.returnToShelf(this.inserted);
+    if (this.folded) this.setFolded(false);
     if (!this.power) this.setPower(true, false);
 
     const element = this.cartElement(id);
@@ -375,7 +381,7 @@ class GrantBoy {
       : SITE_TITLE;
   }
 
-  private thunk(): void {
+  private thunk(delay = 300): void {
     if (this.reducedMotion.matches) return;
     this.gba.animate(
       [
@@ -383,7 +389,7 @@ class GrantBoy {
         { translate: `0 ${this.compact.matches ? -5 : 7}px` },
         { translate: '0 0' },
       ],
-      { duration: 240, delay: 300, easing: 'ease-out' },
+      { duration: 240, delay, easing: 'ease-out', composite: 'add' },
     );
   }
 
@@ -499,7 +505,7 @@ class GrantBoy {
     const { input } = this;
     input.accepts = (event) => {
       const target = event.target as HTMLElement | null;
-      if (!target || !this.power) return false;
+      if (!target || !this.power || this.folded) return false;
       if (this.booklet.open) return false;
       if (target.closest('input, textarea, select')) return false;
       // Space and Enter must still activate whatever has keyboard focus.
@@ -519,7 +525,7 @@ class GrantBoy {
     };
     input.onPress = (button, repeat) => {
       this.sound.unlock();
-      if (!this.power) return;
+      if (!this.power || this.folded) return;
       // The press that completes the cheat code belongs to the code, not the game.
       if (!repeat && this.trackCheat(button)) return;
       this.running?.press?.(button, repeat);
@@ -667,6 +673,131 @@ class GrantBoy {
     move.finished.then(settle, settle);
   }
 
+  // ----- the folding lid ----------------------------------------------------
+
+  private paintFold(fold: number): void {
+    this.fold = fold;
+    this.gba.style.setProperty('--fold', fold.toFixed(4));
+    this.gba.classList.toggle('is-folding', fold > 0 && fold < 1);
+  }
+
+  /** Swing the lid the rest of the way from wherever it is now. */
+  private setFolded(shut: boolean, instant = false): void {
+    const changed = shut !== this.folded;
+    this.folded = shut;
+    this.gba.classList.toggle('is-folded', shut);
+    const button = query(this.scene, '[data-fold]');
+    button.setAttribute('aria-label', shut ? 'Open the lid' : 'Close the lid');
+    if (shut) {
+      this.input.releaseAll();
+      // Everything under the lid is out of reach, so focus cannot stay there.
+      const active = document.activeElement;
+      if (this.gba.contains(active) && !this.slot.contains(active))
+        button.focus({ preventScroll: true });
+    }
+    for (const part of this.gba.children)
+      if (part !== button && part !== this.slot)
+        part.toggleAttribute('inert', shut);
+    if (changed) this.announce(shut ? 'Lid closed. Game paused.' : 'Lid open.');
+
+    cancelAnimationFrame(this.foldFrame);
+    const from = this.fold;
+    const to = shut ? 1 : 0;
+    const land = () => {
+      this.paintFold(to);
+      if (!changed) return;
+      this.sound.play(shut ? 'insert' : 'select');
+      if (shut) this.thunk(0);
+    };
+    if (instant || this.reducedMotion.matches || from === to) return land();
+    const length = 160 + 380 * Math.abs(to - from);
+    let start = 0;
+    const swing = (time: number) => {
+      start ||= time;
+      const t = Math.min(1, (time - start) / length);
+      if (t === 1) return land();
+      // It falls shut and clicks; it opens briskly and settles.
+      const eased = shut ? t * t * (2 - t) : 1 - (1 - t) ** 3;
+      this.paintFold(from + (to - from) * eased);
+      this.foldFrame = requestAnimationFrame(swing);
+    };
+    this.foldFrame = requestAnimationFrame(swing);
+  }
+
+  /** Tap the hinge to fold the phone model, or drag its lid; the same to open. */
+  private bindFold(): void {
+    const button = query(this.scene, '[data-fold]');
+    const grip = query(this.scene, '[data-fold-grip]');
+    let pointer: number | null = null;
+    let startY = 0;
+    let startFold = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let speed = 0;
+    let dragging = false;
+    let dragged = false;
+
+    button.addEventListener('click', () => {
+      // The click that ends a drag is not a tap.
+      if (dragged) {
+        dragged = false;
+        return;
+      }
+      this.sound.unlock();
+      this.setFolded(!this.folded);
+    });
+
+    for (const handle of [button, grip]) {
+      handle.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || pointer !== null) return;
+        pointer = event.pointerId;
+        startY = lastY = event.clientY;
+        lastTime = event.timeStamp;
+        startFold = this.fold;
+        speed = 0;
+        dragging = dragged = false;
+        handle.setPointerCapture(event.pointerId);
+      });
+      handle.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== pointer) return;
+        const dy = event.clientY - startY;
+        if (!dragging) {
+          if (Math.abs(dy) < 7) return;
+          dragging = true;
+          cancelAnimationFrame(this.foldFrame);
+          this.sound.unlock();
+        }
+        const elapsed = event.timeStamp - lastTime;
+        if (elapsed > 0) speed = (event.clientY - lastY) / elapsed;
+        lastY = event.clientY;
+        lastTime = event.timeStamp;
+        // The lid's edge travels most of the console's height, end to end.
+        const travel = this.gba.offsetHeight * 0.62;
+        this.paintFold(Math.max(0, Math.min(1, startFold + dy / travel)));
+      });
+      const drop = (event: PointerEvent, cancelled = false) => {
+        if (event.pointerId !== pointer) return;
+        pointer = null;
+        if (!dragging) return;
+        dragging = false;
+        dragged = handle === button;
+        // The click comes straight after the lift, or, after a long drag, never.
+        window.setTimeout(() => (dragged = false), 0);
+        const flick = Math.abs(speed) > 0.45 && event.timeStamp - lastTime < 80;
+        this.setFolded(
+          cancelled ? this.folded : flick ? speed > 0 : this.fold > 0.5,
+        );
+      };
+      handle.addEventListener('pointerup', (event) => drop(event));
+      handle.addEventListener('pointercancel', (event) => drop(event, true));
+    }
+
+    // Turned on its side the console is the one-piece model, which has no lid.
+    this.compact.addEventListener('change', () => {
+      if (!this.compact.matches) this.setFolded(false, true);
+    });
+  }
+
   private setMuted(muted: boolean): void {
     this.sound.setMuted(muted);
     remember('muted', muted ? '1' : '0');
@@ -802,7 +933,8 @@ class GrantBoy {
     const elapsed = Math.min(100, time - (this.last || time));
     this.last = time;
     // The booklet covers the screen: the game waits and a gamepad does nothing.
-    if (this.booklet.open) return;
+    // A shut lid does the same.
+    if (this.booklet.open || this.fold === 1) return;
     this.input.pollGamepads();
     const cart = this.running;
     if (cart && this.power) {

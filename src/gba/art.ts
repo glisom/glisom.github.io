@@ -1,111 +1,5 @@
-import { Pix } from './pix';
-
-export const INK = '#1b1640';
-
-export interface HeroPalette {
-  hair: string;
-  skin: string;
-  shirt: string;
-  shade: string;
-  pants: string;
-}
-
-export const GRANT: HeroPalette = {
-  hair: '#5b3a1e',
-  skin: '#f2c9a0',
-  shirt: '#5a4fb0',
-  shade: '#3e3580',
-  pants: '#2b2d42',
-};
-
-const HEAD_DOWN = [
-  '....kkkkkkkk....',
-  '...khhhhhhhhk...',
-  '..khhhhhhhhhhk..',
-  '..khhhhhhhhhhk..',
-  '..khhsssssshhk..',
-  '..khsssssssshk..',
-  '..kssessssessk..',
-  '..kssssssssssk..',
-  '...kssssssssk...',
-];
-const HEAD_UP = [
-  '....kkkkkkkk....',
-  '...khhhhhhhhk...',
-  '..khhhhhhhhhhk..',
-  '..khhhhhhhhhhk..',
-  '..khhhhhhhhhhk..',
-  '..khhhhhhhhhhk..',
-  '..khhhhhhhhhhk..',
-  '..kshhhhhhhhsk..',
-  '...kssssssssk...',
-];
-const BODY_FRONT = [
-  '...kttttttttk...',
-  '..ksttttttttsk..',
-  '..ksttttttttsk..',
-  '...kuttttttuk...',
-  '...kppppppppk...',
-];
-const LEGS_FRONT = [
-  ['...kppk..kppk...', '...kkkk..kkkk...'],
-  ['...kppk..kkkk...', '...kkkk.........'],
-  ['...kkkk..kppk...', '.........kkkk...'],
-];
-const SIDE = [
-  '.....kkkkkkk....',
-  '....khhhhhhhk...',
-  '...khhhhhhhhhk..',
-  '...khhhhhhhhhk..',
-  '...khhhhssssk...',
-  '...khhhsssssk...',
-  '...khhssssesk...',
-  '...khhsssssssk..',
-  '....khsssssk....',
-  '....kttttttk....',
-  '....ktttsttk....',
-  '....ktttsttk....',
-  '....kuttttuk....',
-  '....kppppppk....',
-];
-const LEGS_SIDE = [
-  ['....kppkkppk....', '....kkkk.kkkk...'],
-  ['.....kppppk.....', '.....kkkkkk.....'],
-  ['...kppk..kppk...', '...kkk....kkkk..'],
-];
-
-/** The player character. `step` 0 stands still; 1 and 2 are the two walk frames. */
-export function hero(
-  facing: 'down' | 'up' | 'left' | 'right',
-  step: 0 | 1 | 2,
-  colors: HeroPalette = GRANT,
-): Pix {
-  const palette = {
-    k: INK,
-    h: colors.hair,
-    s: colors.skin,
-    e: INK,
-    t: colors.shirt,
-    u: colors.shade,
-    p: colors.pants,
-  };
-  const pix = new Pix(16, 16);
-  if (facing === 'left' || facing === 'right') {
-    pix.art(0, 0, [...SIDE, ...LEGS_SIDE[step]!], palette);
-    return facing === 'left' ? pix.flipX() : pix;
-  }
-  pix.art(
-    0,
-    0,
-    [
-      ...(facing === 'down' ? HEAD_DOWN : HEAD_UP),
-      ...BODY_FRONT,
-      ...LEGS_FRONT[step]!,
-    ],
-    palette,
-  );
-  return pix;
-}
+import { person } from './people';
+import { INK, Pix } from './pix';
 
 export function tree(): Pix {
   return new Pix(16, 16).art(
@@ -164,7 +58,8 @@ function heart(pix: Pix, color: string): Pix {
 
 /** Emblems for cartridge labels and the App Arcade roster, all on a 16 px grid. */
 export const ICONS: Record<string, () => Pix> = {
-  quest: () => hero('down', 0),
+  // Head and shoulders of the same sprite that walks around town.
+  quest: () => person('down', 0).crop(0, 0, 16, 16),
 
   devlog: () =>
     new Pix(16, 16)

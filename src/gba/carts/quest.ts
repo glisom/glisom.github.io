@@ -1,16 +1,38 @@
 import type { CartId } from '../../data/carts';
-import { hero, mailbox, signpost, tree, type HeroPalette } from '../art';
+import { mailbox, signpost, tree } from '../art';
 import { h } from '../dom';
+import {
+  BABY,
+  baby,
+  GRANT,
+  PERSON,
+  person,
+  robot,
+  stork,
+  type Facing,
+  type Look,
+  type Step,
+} from '../people';
+import { createEspresso, type Espresso } from '../quest/espresso';
+import {
+  boastText,
+  heart,
+  HOUSE,
+  HOUSES,
+  SETTLED,
+  type Fill,
+  type House,
+} from '../quest/houses';
+import { INK } from '../pix';
 import type { Button, Cart, CartContext } from '../types';
 
 const T = 16;
-const W = 45;
+const W = 58;
 const H = 18;
 const VIEW_W = 240;
 const VIEW_H = 160;
 const ROAD_Y = 6;
 
-type Facing = 'up' | 'down' | 'left' | 'right';
 const DELTA: Record<Facing, [number, number]> = {
   up: [0, -1],
   down: [0, 1],
@@ -22,81 +44,13 @@ interface Spot {
   id: string;
   /** Short pages; the box holds about three lines. */
   pages: string[];
-  /** Offer to switch cartridges after the last page. */
-  offer?: { cart: CartId; question: string };
+  /** After the last page, offer another cartridge, or a turn at the machine. */
+  offer?: { question: string; to: CartId | 'espresso' };
   /** The welcome sign explains the controls and is not a fact to collect. */
   uncounted?: boolean;
 }
 
-interface Building {
-  id: string;
-  name: string;
-  x: number;
-  roof: string;
-  roofDark: string;
-  wall: string;
-}
-
-const BUILDINGS: Building[] = [
-  {
-    id: 'home',
-    name: 'Home',
-    x: 2,
-    roof: '#e0763a',
-    roofDark: '#b3531f',
-    wall: '#fff1d6',
-  },
-  {
-    id: 'ku',
-    name: 'KU',
-    x: 8,
-    roof: '#2f6fde',
-    roofDark: '#1f4fa8',
-    wall: '#f4e3c4',
-  },
-  {
-    id: 'cerner',
-    name: 'Cerner',
-    x: 14,
-    roof: '#3aa6b9',
-    roofDark: '#22788a',
-    wall: '#eef3f6',
-  },
-  {
-    id: 'illuminate',
-    name: 'Illuminate',
-    x: 20,
-    roof: '#8b5fd6',
-    roofDark: '#6540a8',
-    wall: '#f1ecfb',
-  },
-  {
-    id: 'realwork',
-    name: 'RealWork',
-    x: 26,
-    roof: '#d94a4a',
-    roofDark: '#a82f2f',
-    wall: '#fbeeee',
-  },
-  {
-    id: 'limelight',
-    name: 'Limelight',
-    x: 32,
-    roof: '#9bd13c',
-    roofDark: '#6f9c1e',
-    wall: '#f6fbe9',
-  },
-  {
-    id: 'groundwork',
-    name: 'Groundwork',
-    x: 38,
-    roof: '#6b5a4a',
-    roofDark: '#4a3d31',
-    wall: '#f3ece4',
-  },
-];
-
-const SPOTS: Record<string, Spot> = {
+export const SPOTS: Record<string, Spot> = {
   welcome: {
     id: 'welcome',
     uncounted: true,
@@ -116,51 +70,70 @@ const SPOTS: Record<string, Spot> = {
   mailbox: {
     id: 'mailbox',
     pages: ['A mailbox. Grant reads what lands in it.'],
-    offer: { cart: 'link', question: 'Load Link Cable to get in touch?' },
+    offer: { to: 'link', question: 'Load Link Cable to get in touch?' },
   },
   ku: {
     id: 'ku',
     pages: [
-      'University of Kansas. Grant taught himself to code at 16.',
-      'While he studied here, he started a freelancing business with some of his friends.',
+      'University of Kansas. Grant taught himself to code at 16, then came here to study it.',
+      'On the side he co-founded a mobile development freelancing business that found fellow students real work.',
+    ],
+  },
+  graduation: {
+    id: 'graduation',
+    pages: [
+      'Grant graduated from KU with a degree in computer science.',
+      "He also won the department's Niehaus design award.",
     ],
   },
   cerner: {
     id: 'cerner',
     pages: [
-      'Cerner. Grant built patient-facing mobile apps here.',
-      'He worked with Apple on early HealthKit integrations.',
+      'Cerner. Grant led five engineers and built the framework behind 50+ patient apps for major health systems.',
+      'He also worked with Apple on early HealthKit integrations.',
     ],
   },
   illuminate: {
     id: 'illuminate',
     pages: [
-      'Illuminate. Grant was Head of Engineering.',
-      'Its clinical AI helped care teams find missed findings in radiology reports.',
+      'Illuminate. As Head of Engineering, Grant led AI that caught missed cancers and aneurysms at UC Davis, Kaiser, and Mayo.',
+      'Year one: dozens of surgeries, and hundreds of patients followed up.',
     ],
   },
   realwork: {
     id: 'realwork',
     pages: [
-      'RealWork. Grant built a mobile platform that reached more than 1,000 customers in its first year.',
-      'Then he led the engineering team and an AI voice agent for home-service businesses.',
+      'RealWork. Grant built the mobile app that reached 1,000+ customers in its first year.',
+      'Then he ran an 11-person team, more than doubled its releases, and helped sales to a record $102k MRR.',
+      'Their AI voice agent lifted review conversion 10% in its first month.',
     ],
   },
   limelight: {
     id: 'limelight',
     pages: [
-      'Limelight. This is where Grant works today.',
-      "He's the Founding AI Engineer, building agents for B2B creators and influencer marketing.",
+      'Limelight. Grant works here today, as Founding AI Engineer.',
+      'He builds AI employees for B2B marketing teams, like Ivy, an AI influencer manager.',
     ],
   },
   groundwork: {
     id: 'groundwork',
-    pages: ['Groundwork AI. Grant runs this one himself.'],
+    pages: [
+      "Groundwork AI. Grant's own company.",
+      'It takes teams from curious about AI to using it at work, with coaching, workshops, and custom agents.',
+    ],
+  },
+  baby: {
+    id: 'baby',
+    pages: [
+      'Grant had a baby girl.',
+      'Everything before this was the tutorial.',
+      'She joined your party!',
+    ],
   },
   coach: {
     id: 'coach',
     pages: ['Grant plays tennis. He will not go easy on you.'],
-    offer: { cart: 'tennis', question: 'Load Grant Slam Tennis?' },
+    offer: { to: 'tennis', question: 'Load Grant Slam Tennis?' },
   },
   fountain: {
     id: 'fountain',
@@ -173,28 +146,94 @@ const SPOTS: Record<string, Spot> = {
   coffee: {
     id: 'coffee',
     pages: ['Coffee. Grant is a coffee snob, like all dads in their 30s.'],
+    offer: { to: 'espresso', question: 'Step behind the bar and pull a shot?' },
   },
   newsstand: {
     id: 'newsstand',
     pages: ['A newsstand. Grant writes down what he builds and learns.'],
-    offer: { cart: 'devlog', question: 'Load Dev Log to read the blog?' },
+    offer: { to: 'devlog', question: 'Load Dev Log to read the blog?' },
   },
   cabinet: {
     id: 'cabinet',
     pages: ['An arcade cabinet full of apps Grant made.'],
-    offer: { cart: 'arcade', question: 'Load App Arcade?' },
+    offer: { to: 'arcade', question: 'Load App Arcade?' },
   },
 };
 
+/** Grant, once he has brewed himself a coffee. */
+const CAFFEINATED: Look = { ...GRANT, coffee: true };
+
 const TOTAL = Object.values(SPOTS).filter((spot) => !spot.uncounted).length;
 
-const COACH: HeroPalette = {
+const COACH: Look = {
   hair: '#2b2d42',
-  skin: '#e2b08a',
+  skin: '#c98d62',
   shirt: '#ffffff',
-  shade: '#c9cfdd',
   pants: '#1d5fa8',
+  shoes: '#ffffff',
+  shorts: true,
+  hat: { shape: 'visor', color: '#1d5fa8' },
 };
+
+/** Townspeople with a job to do. `counter` hides their legs behind a stall. */
+const TOWNSFOLK: {
+  id: string;
+  look: Look;
+  facing: Facing;
+  /** In tiles; half tiles stand between two. */
+  x: number;
+  y: number;
+  counter?: boolean;
+}[] = [
+  { id: 'coach', look: COACH, facing: 'left', x: 12, y: 12 },
+  {
+    id: 'barista',
+    look: {
+      hair: '#4a2c1a',
+      skin: '#8f5a3a',
+      shirt: '#ffffff',
+      pants: '#2f8f5b',
+      shoes: '#2b2d42',
+      long: true,
+    },
+    facing: 'down',
+    x: 35.5,
+    y: 10,
+    counter: true,
+  },
+  {
+    id: 'vendor',
+    look: {
+      hair: '#c9cfdd',
+      skin: '#f0c090',
+      shirt: '#2b2d42',
+      pants: '#2b2d42',
+      shoes: '#2b2d42',
+      hat: { shape: 'visor', color: '#2f6fde' },
+    },
+    facing: 'down',
+    x: 43.5,
+    y: 10,
+    counter: true,
+  },
+  {
+    id: 'kid',
+    look: {
+      hair: '#e0a030',
+      skin: '#f6cfa6',
+      shirt: '#e0398c',
+      pants: '#2b4a8c',
+      shoes: '#ffffff',
+    },
+    facing: 'left',
+    x: 51,
+    y: 11,
+  },
+];
+
+/** How long a door takes to swing, in frames. */
+const DOOR_FRAMES = 10;
+const BLIND_FRAMES = 18;
 
 /** Deterministic noise so the grass looks the same on every visit. */
 function noise(x: number, y: number): number {
@@ -210,6 +249,8 @@ export function createQuest(): Cart {
   const spotAt = new Map<string, string>();
   const found = new Set<string>();
   const sprites = new Map<string, HTMLCanvasElement>();
+  /** The house whose door is open, and for how many frames it has been. */
+  let guest: { house: House; age: number; leaving: boolean } | null = null;
   const key = (x: number, y: number) => `${x},${y}`;
 
   let tap: Facing | null = null;
@@ -222,10 +263,30 @@ export function createQuest(): Cart {
     moving: false,
     parity: 0,
   };
+  /**
+   * The baby, once you have been to her house. She crawls to the tile you just
+   * left, so she is always one step behind and never in the way.
+   */
+  let crawler: {
+    x: number;
+    y: number;
+    px: number;
+    py: number;
+    facing: Facing;
+    /** Frames since she last moved. */
+    rest: number;
+  } | null = null;
   const directions: Facing[] = [];
   let tick = 0;
+  /** How far the camera has tipped up, 0 to 1, to show a house's whole roof. */
+  let lift = 0;
   let started = false;
   let finished = false;
+  /** The espresso machine, while you are at it, and what you leave with. */
+  let espresso: Espresso | null = null;
+  let coffee = false;
+  /** Frames left of the blinds that open on a change of scene. */
+  let blinds = 0;
 
   // Dialog state.
   let pages: string[] = [];
@@ -242,6 +303,7 @@ export function createQuest(): Cart {
   let spoken: HTMLElement;
   let choice: HTMLElement;
   let labels: HTMLElement;
+  let boast: HTMLElement;
 
   function block(x: number, y: number, spot?: string): void {
     solid[y]![x] = true;
@@ -323,38 +385,18 @@ export function createQuest(): Cart {
     fill('#ffffff', 5 * T, 12 * T, 5 * T, 1);
     fill('#ffffff', 5 * T, 10 * T + 3, 1, 4 * T - 6);
     fill('#ffffff', 10 * T, 10 * T + 3, 1, 4 * T - 6);
-    fill('#1b1640', 7 * T + 7, 10 * T - 2, 2, 4 * T + 4);
+    fill(INK, 7 * T + 7, 10 * T - 2, 2, 4 * T + 4);
     fill('#ffffff', 7 * T + 7, 10 * T - 2, 2, 2);
     for (let y = 10; y <= 13; y++) block(7, y);
 
-    // Buildings: roof on top, wall and door below, like every town in every RPG.
-    for (const building of BUILDINGS) {
-      const x = building.x * T;
-      const y = 2 * T;
-      fill(building.roofDark, x, y, 5 * T, 30);
-      fill(building.roof, x + 2, y + 2, 5 * T - 4, 24);
-      for (let j = y + 7; j < y + 26; j += 6)
-        fill(building.roofDark, x + 2, j, 5 * T - 4, 1);
-      fill(building.wall, x + 1, y + 30, 5 * T - 2, 34);
-      fill('#1b1640', x, y + 30, 1, 34);
-      fill('#1b1640', x + 5 * T - 1, y + 30, 1, 34);
-      fill('rgba(27,22,64,.18)', x + 1, y + 30, 5 * T - 2, 3);
-      for (const windowX of [x + 8, x + 5 * T - 20]) {
-        fill('#1b1640', windowX, y + 40, 12, 12);
-        fill('#9fdcf5', windowX + 1, y + 41, 10, 10);
-        fill('#ffffff', windowX + 2, y + 42, 3, 3);
-        fill('#1b1640', windowX + 6, y + 41, 1, 10);
-      }
-      fill('#1b1640', x + 2 * T, y + 42, T, 22);
-      fill(building.roofDark, x + 2 * T + 1, y + 43, T - 2, 21);
-      fill('#ffc93c', x + 2 * T + 11, y + 54, 2, 2);
+    // Houses: roof on top, wall and door below, like every town in every RPG.
+    for (const house of HOUSES) {
+      const at = inside(fill, house);
+      paintShell(at, house);
+      house.build?.(at);
       for (let i = 0; i < 5; i++)
         for (let j = 2; j <= 5; j++)
-          block(
-            building.x + i,
-            j,
-            i === 2 && j === 5 ? building.id : undefined,
-          );
+          block(house.x + i, j, i === 2 && j === 5 ? house.id : undefined);
     }
 
     // Trees: a border, a windbreak behind the buildings, and some in the park.
@@ -371,10 +413,14 @@ export function createQuest(): Cart {
       [14, 13],
       [24, 9],
       [24, 14],
-      [31, 10],
-      [36, 13],
-      [43, 10],
-      [43, 14],
+      [32, 10],
+      [31, 14],
+      [39, 10],
+      [39, 13],
+      [47, 10],
+      [47, 14],
+      [54, 9],
+      [54, 13],
       [5, 15],
       [9, 16],
       [13, 15],
@@ -382,7 +428,9 @@ export function createQuest(): Cart {
       [25, 16],
       [30, 15],
       [35, 16],
-      [40, 15],
+      [41, 15],
+      [45, 16],
+      [50, 15],
     );
     for (const [x, y] of trees) {
       if (solid[y]![x]) continue;
@@ -391,7 +439,7 @@ export function createQuest(): Cart {
     }
 
     // Flowers are decoration only.
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 90; i++) {
       const x = 1 + Math.floor(noise(i, 91) * (W - 2));
       const y = 8 + Math.floor(noise(i, 17) * (H - 9));
       if (solid[y]![x] || y === ROAD_Y || y === ROAD_Y + 1) continue;
@@ -413,73 +461,82 @@ export function createQuest(): Cart {
     block(7, 5, 'mailbox');
 
     // Watch stand: one big wristwatch on a post.
-    const sx = 27 * T;
+    const sx = 28 * T;
     const sy = 11 * T;
     fill('#7a4a21', sx + 6, sy, 4, 13);
-    fill('#1b1640', sx + 4, sy + 2, 8, 10);
-    fill('#1b1640', sx + 3, sy + 3, 10, 8);
+    fill(INK, sx + 4, sy + 2, 8, 10);
+    fill(INK, sx + 3, sy + 3, 10, 8);
     fill('#e3b23a', sx + 4, sy + 3, 8, 8);
     fill('#f4e3c4', sx + 5, sy + 4, 6, 6);
-    fill('#1b1640', sx + 8, sy + 5, 1, 3);
-    fill('#1b1640', sx + 9, sy + 7, 1, 1);
+    fill(INK, sx + 8, sy + 5, 1, 3);
+    fill(INK, sx + 9, sy + 7, 1, 1);
     fill('#e3b23a', sx + 13, sy + 6, 1, 2);
-    fill('#1b1640', sx + 7, sy + 13, 2, 3);
-    block(27, 11, 'watches');
+    fill(INK, sx + 7, sy + 13, 2, 3);
+    block(28, 11, 'watches');
 
     // Coffee cart with a striped awning.
-    const cx = 33 * T;
+    const cx = 35 * T;
     const cy = 11 * T;
     for (let i = 0; i < 8; i++)
       fill(i % 2 ? '#ffffff' : '#e04b3a', cx + i * 4, cy, 4, 5);
-    fill('#1b1640', cx, cy + 5, 32, 1);
+    fill(INK, cx, cy + 5, 32, 1);
     fill('#7a4a21', cx + 1, cy + 6, 30, 8);
     fill('#ffffff', cx + 13, cy + 7, 6, 5);
     fill('#7a4a21', cx + 14, cy + 6, 4, 1);
-    fill('#1b1640', cx + 4, cy + 14, 3, 2);
-    fill('#1b1640', cx + 25, cy + 14, 3, 2);
-    block(33, 11, 'coffee');
-    block(34, 11, 'coffee');
+    fill(INK, cx + 4, cy + 14, 3, 2);
+    fill(INK, cx + 25, cy + 14, 3, 2);
+    for (const y of [10, 11]) for (const x of [35, 36]) block(x, y, 'coffee');
 
     // Newsstand.
-    const nx = 38 * T;
+    const nx = 43 * T;
     const ny = 11 * T;
     fill('#2f6fde', nx, ny, 32, 5);
-    fill('#1b1640', nx, ny + 5, 32, 1);
+    fill(INK, nx, ny + 5, 32, 1);
     fill('#f4e3c4', nx + 1, ny + 6, 30, 9);
     for (let i = 0; i < 4; i++) {
       fill('#ffffff', nx + 3 + i * 7, ny + 8, 5, 6);
       fill('#9aa7c7', nx + 4 + i * 7, ny + 10, 3, 1);
       fill('#9aa7c7', nx + 4 + i * 7, ny + 12, 3, 1);
     }
-    block(38, 11, 'newsstand');
-    block(39, 11, 'newsstand');
+    for (const y of [10, 11])
+      for (const x of [43, 44]) block(x, y, 'newsstand');
 
     // Arcade cabinet; its screen is animated in draw().
-    const ax = 41 * T;
+    const ax = 50 * T;
     const ay = 11 * T;
-    fill('#1b1640', ax + 2, ay, 12, 16);
+    fill(INK, ax + 2, ay, 12, 16);
     fill('#e0398c', ax + 3, ay + 1, 10, 3);
     fill('#e0398c', ax + 3, ay + 10, 10, 5);
     fill('#ffc93c', ax + 5, ay + 11, 2, 2);
     fill('#4cc9f0', ax + 9, ay + 11, 2, 2);
-    block(41, 11, 'cabinet');
+    block(50, 11, 'cabinet');
+    block(51, 11, 'cabinet');
 
     block(12, 12, 'coach');
   }
 
+  /** A person, cached. `blink` only shows on someone standing still. */
   function sprite(
+    name: string,
+    look: Look | 'robot',
     facing: Facing,
-    step: 0 | 1 | 2,
-    colors?: HeroPalette,
-    name = 'grant',
+    step: Step,
+    blink = false,
   ): HTMLCanvasElement {
-    const id = `${name}:${facing}:${step}`;
+    const id = `${name}:${facing}:${step}:${blink}`;
     let canvas = sprites.get(id);
     if (!canvas) {
-      canvas = hero(facing, step, colors).toCanvas();
+      canvas = (
+        look === 'robot' ? robot(blink) : person(facing, step, look, blink)
+      ).toCanvas();
       sprites.set(id, canvas);
     }
     return canvas;
+  }
+
+  /** Everyone blinks, but not at once. */
+  function blinking(seed: number): boolean {
+    return !context.reducedMotion && (tick + seed * 53) % 210 < 7;
   }
 
   // ----- dialog -----------------------------------------------------------
@@ -501,10 +558,30 @@ export function createQuest(): Cart {
       hud.classList.add('is-bumped');
       window.setTimeout(() => hud.classList.remove('is-bumped'), 400);
     }
+    const house = HOUSES.find(({ id }) => id === spot.id);
+    if (house) {
+      guest = {
+        house,
+        age: context.reducedMotion ? SETTLED : 0,
+        leaving: false,
+      };
+      boast.hidden = !house.boast;
+      boast.style.left = `${house.x * T + HOUSE.w / 2}px`;
+    }
   }
 
   function close(): void {
     box.hidden = true;
+    boast.hidden = true;
+    if (guest) {
+      if (guest.house.id === 'baby' && !crawler) {
+        // Out of the door she was standing in.
+        const [x, y] = [guest.house.x + 2, ROAD_Y - 1];
+        crawler = { x, y, px: x * T, py: y * T, facing: 'down', rest: 0 };
+      }
+      guest.leaving = true;
+      guest.age = context.reducedMotion ? 0 : DOOR_FRAMES;
+    }
     pages = [];
     // A dialog that ended on Yes/No must not leave the prompt armed, or Left
     // and Right would keep steering it instead of the character.
@@ -514,16 +591,53 @@ export function createQuest(): Cart {
     if (found.size === TOTAL && !finished) {
       finished = true;
       context.sound.play('win');
-      pages = [
+      say([
         'That is every fact in town. You know Grant now.',
         'Thanks for playing. The other cartridges have the rest.',
-      ];
-      page = 0;
-      typed = 0;
-      offer = undefined;
-      box.hidden = false;
-      spoken.textContent = pages.join(' ');
+      ]);
     }
+  }
+
+  /** Open the box on something that is not one of the facts. */
+  function say(lines: string[]): void {
+    pages = lines;
+    page = 0;
+    typed = 0;
+    offer = undefined;
+    box.hidden = false;
+    spoken.textContent = lines.join(' ');
+  }
+
+  /** Step behind the coffee cart's bar. The town waits where it is. */
+  function pullShot(): void {
+    pages = [];
+    choosing = false;
+    choice.hidden = true;
+    box.hidden = true;
+    labels.hidden = true;
+    hud.hidden = true;
+    blinds = context.reducedMotion ? 0 : BLIND_FRAMES;
+    const back = () => {
+      espresso?.close();
+      espresso = null;
+      labels.hidden = false;
+      hud.hidden = false;
+      blinds = context.reducedMotion ? 0 : BLIND_FRAMES;
+    };
+    espresso = createEspresso(context, {
+      done(seconds) {
+        back();
+        coffee = true;
+        say([
+          `A ${seconds}-second shot. The barista nods.`,
+          'Grant gets it to go.',
+        ]);
+      },
+      leave() {
+        back();
+        close();
+      },
+    });
   }
 
   function advance(): void {
@@ -534,8 +648,8 @@ export function createQuest(): Cart {
     }
     if (choosing) {
       context.sound.play('select');
-      if (yes && offer) return context.swap(offer.cart);
-      return close();
+      if (!yes || !offer) return close();
+      return offer.to === 'espresso' ? pullShot() : context.swap(offer.to);
     }
     if (page < pages.length - 1) {
       page++;
@@ -576,6 +690,176 @@ export function createQuest(): Cart {
     context.sound.play('select');
   }
 
+  /** Move the brush to a house's own corner. */
+  function inside(fill: Fill, house: House): Fill {
+    return (color, x, y, w, h) => fill(color, house.x * T + x, 2 * T + y, w, h);
+  }
+
+  /** The parts of a house that never move. */
+  function paintShell(fill: Fill, house: House): void {
+    const { door } = HOUSE;
+    if (house.hall) {
+      // A pediment stepping up to a point, over a row of columns.
+      for (let i = 0; i < 11; i++) {
+        fill(house.roofDark, 38 - i * 3.5, i * 2, 4 + i * 7, 2);
+        fill(house.roof, 39 - i * 3.5, i * 2 + 1, 2 + i * 7, 1);
+      }
+      fill(house.roofDark, 0, 22, 80, 8);
+      fill(house.roof, 1, 23, 78, 3);
+    } else {
+      fill(house.roofDark, 0, 0, 80, 30);
+      fill(house.roof, 2, 2, 76, 24);
+      // Shingles: each course is offset from the one above it.
+      for (let row = 0; row < 4; row++) {
+        const y = 7 + row * 6;
+        fill(house.roofDark, 2, y, 76, 1);
+        for (let x = 5 + (row % 2) * 5; x < 78; x += 10)
+          fill(house.roofDark, x, y - 3, 1, 3);
+      }
+      fill('rgba(255,255,255,.28)', 2, 2, 76, 1);
+    }
+    fill(house.wall, 1, 30, 78, 34);
+    fill(INK, 0, 30, 1, 34);
+    fill(INK, 79, 30, 1, 34);
+    fill('rgba(27,22,64,.18)', 1, 30, 78, 3);
+    fill('rgba(27,22,64,.1)', 1, 60, 78, 4);
+    if (house.hall)
+      for (const x of [1, 22, 53, 74]) {
+        fill('#cfc8e6', x, 42, 5, 22);
+        fill('#ffffff', x + 1, 42, 2, 22);
+      }
+    else
+      for (const x of [8, 60]) {
+        fill(INK, x, 40, 12, 12);
+        fill('#9fdcf5', x + 1, 41, 10, 10);
+        fill('#ffffff', x + 2, 42, 3, 3);
+        fill(INK, x + 6, 41, 1, 10);
+      }
+    fill(INK, door.x, door.y, door.w, door.h);
+    fill(house.roofDark, door.x + 1, door.y + 1, door.w - 2, door.h - 1);
+    fill('rgba(255,255,255,.22)', door.x + 3, door.y + 3, 6, 6);
+    fill('#ffc93c', door.x + 11, door.y + 12, 2, 2);
+  }
+
+  /** The moving parts, and whoever comes to the door. */
+  function paintHouse(
+    house: House,
+    fill: Fill,
+    clock: number,
+    camX: number,
+    camY: number,
+  ): void {
+    const { g } = context;
+    const { door } = HOUSE;
+    const place = (
+      art: HTMLCanvasElement,
+      x: number,
+      y: number,
+      rows = art.height,
+    ) =>
+      g.drawImage(
+        art,
+        0,
+        0,
+        art.width,
+        rows,
+        Math.round(house.x * T + x) - camX,
+        Math.round(2 * T + y) - camY,
+        art.width,
+        rows,
+      );
+    const visit = guest?.house === house ? guest : null;
+    const age = visit && !visit.leaving ? visit.age : -1;
+
+    house.idle?.(fill, clock);
+    house.neighbours?.forEach(({ look, x, y }, i) => {
+      const hop =
+        age >= 0 && !context.reducedMotion
+          ? Math.abs(Math.sin((age + i * 9) / 7)) * 4
+          : 0;
+      place(
+        sprite(`${house.id}${i}`, look, 'down', 0, blinking(i + house.x)),
+        x,
+        y - hop,
+      );
+    });
+
+    if (visit) {
+      // The door swings back on its hinge, and the light is on inside.
+      const open = Math.min(1, visit.age / DOOR_FRAMES);
+      fill('#fff0b8', door.x + 1, door.y + 1, door.w - 2, door.h - 1);
+      fill('#ffd772', door.x + 1, door.y + 16, door.w - 2, door.h - 16);
+      const leaf = Math.round((door.w - 2) * (1 - open * 0.86));
+      if (house.resident && open === 1) {
+        const up = Math.min(1, (visit.age - DOOR_FRAMES) / 10);
+        const drop = Math.round((1 - up) * 14) + 2;
+        const art = sprite(
+          house.id,
+          house.resident,
+          'down',
+          0,
+          blinking(house.x),
+        );
+        place(art, door.x, door.y - 2 + drop, PERSON.h - drop);
+      }
+      fill(house.roofDark, door.x + 1, door.y + 1, leaf, door.h - 1);
+      if (!house.hall)
+        for (const x of [9, 61]) {
+          fill('#ffe58a', x, 41, 10, 10);
+          fill(INK, x + 5, 41, 1, 10);
+        }
+    }
+    if (age < 0) return;
+    house.knock?.(fill, age);
+    // The stork only has to come once.
+    if (house.id === 'baby' && !crawler) deliver(place, fill, age);
+    if (house.boast) boast.textContent = boastText(house.boast, age);
+  }
+
+  /** Black slats that open to show a new scene. */
+  function drawBlinds(): void {
+    if (!blinds) return;
+    const slat = Math.ceil((blinds / BLIND_FRAMES) * 20);
+    context.g.fillStyle = INK;
+    for (let y = 0; y < VIEW_H; y += 20) context.g.fillRect(0, y, VIEW_W, slat);
+  }
+
+  function crawling(facing: Facing, step: Step, shut: boolean) {
+    const id = `baby:${facing}:${step}:${shut}`;
+    let art = sprites.get(id);
+    if (!art) sprites.set(id, (art = baby(facing, step, shut).toCanvas()));
+    return art;
+  }
+
+  /** The stork flies in, sets the bundle on the step, and heads home. */
+  function deliver(
+    place: (art: HTMLCanvasElement, x: number, y: number) => void,
+    fill: Fill,
+    age: number,
+  ): void {
+    const flap = Math.floor(age / 7) % 2 === 0;
+    const arrive = 50;
+    const bird = (bundle: boolean) => {
+      const id = `stork:${flap}:${bundle}`;
+      let art = sprites.get(id);
+      if (!art) sprites.set(id, (art = stork(flap, bundle).toCanvas()));
+      return art;
+    };
+    if (age < arrive) {
+      const t = 1 - (1 - age / arrive) ** 2;
+      place(bird(true), -90 + t * 105, -20 + t * 58);
+      return;
+    }
+    const away = age - arrive;
+    if (away < 90) place(bird(false), 15 + away * 1.4, 38 - away * 0.9);
+    // On the doorstep, already on her hands and knees and rocking to go.
+    place(
+      crawling('down', 0, blinking(9)),
+      32 + Math.round(Math.sin(age / 12)),
+      43,
+    );
+  }
+
   return {
     start(next) {
       context = next;
@@ -584,7 +868,7 @@ export function createQuest(): Cart {
       buildWorld();
 
       labels = h('div', { class: 'quest-labels', 'aria-hidden': 'true' });
-      for (const building of BUILDINGS)
+      for (const building of HOUSES)
         labels.append(
           h(
             'span',
@@ -594,6 +878,8 @@ export function createQuest(): Cart {
             building.name,
           ),
         );
+      boast = h('span', { class: 'quest-boast', hidden: '' });
+      labels.append(boast);
       hud = h('p', { class: 'quest-hud', hidden: '' }, `★ 0/${TOTAL}`);
       text = h('p', { class: 'quest-text', 'aria-hidden': 'true' });
       spoken = h('p', { class: 'sr-only', 'aria-live': 'polite' });
@@ -629,6 +915,10 @@ export function createQuest(): Cart {
     stop() {},
 
     press(button: Button, repeat) {
+      if (espresso) {
+        if (!repeat) espresso.press(button);
+        return;
+      }
       if (['up', 'down', 'left', 'right'].includes(button)) {
         if (repeat) return;
         const facing = button as Facing;
@@ -668,6 +958,17 @@ export function createQuest(): Cart {
 
     update() {
       tick++;
+      if (blinds) blinds--;
+      if (espresso) return espresso.update();
+      const raised = guest && !guest.leaving ? 1 : 0;
+      lift = context.reducedMotion
+        ? raised
+        : lift +
+          Math.sign(raised - lift) * Math.min(0.08, Math.abs(raised - lift));
+      if (guest) {
+        guest.age += guest.leaving ? -1 : context.reducedMotion ? 0 : 1;
+        if (guest.leaving && guest.age <= 0) guest = null;
+      }
       if (!started) return;
       if (pages.length) {
         const current = pages[page] ?? '';
@@ -685,12 +986,30 @@ export function createQuest(): Cart {
         player.facing = facing;
         const [dx, dy] = DELTA[facing];
         if (solid[player.y + dy]?.[player.x + dx] ?? true) return;
+        if (crawler) {
+          // Turning back swaps the two of you, so she faces where she is going.
+          const [bx, by] = [player.x - crawler.x, player.y - crawler.y];
+          if (bx || by)
+            crawler.facing =
+              bx > 0 ? 'right' : bx < 0 ? 'left' : by > 0 ? 'down' : 'up';
+          crawler.x = player.x;
+          crawler.y = player.y;
+        }
         player.x += dx;
         player.y += dy;
         player.moving = true;
         player.parity ^= 1;
       }
       const speed = context.held('b') ? 3.2 : 1.6;
+      if (crawler) {
+        const [bx, by] = [
+          crawler.x * T - crawler.px,
+          crawler.y * T - crawler.py,
+        ];
+        crawler.rest = bx || by ? 0 : crawler.rest + 1;
+        crawler.px += Math.sign(bx) * Math.min(speed, Math.abs(bx));
+        crawler.py += Math.sign(by) * Math.min(speed, Math.abs(by));
+      }
       const targetX = player.x * T;
       const targetY = player.y * T;
       player.px +=
@@ -704,12 +1023,20 @@ export function createQuest(): Cart {
 
     draw() {
       const { g } = context;
+      if (espresso) {
+        espresso.draw();
+        return drawBlinds();
+      }
       const camX = Math.round(
         Math.max(0, Math.min(W * T - VIEW_W, player.px + 8 - VIEW_W / 2)),
       );
-      const camY = Math.round(
-        Math.max(0, Math.min(H * T - VIEW_H, player.py + 8 - VIEW_H / 2)),
+      const restY = Math.max(
+        0,
+        Math.min(H * T - VIEW_H, player.py + 8 - VIEW_H / 2),
       );
+      // Knock on a door and the camera tips up, to make room above the roof.
+      const ease = lift * lift * (3 - 2 * lift);
+      const camY = Math.round(restY + (2 - restY) * ease);
       g.drawImage(world, -camX, -camY);
       labels.style.transform = `translate(${-camX}px, ${-camY}px)`;
       const fill = (
@@ -730,53 +1057,113 @@ export function createQuest(): Cart {
       fill('#ffffff', 19 * T + 3 - beat, 12 * T - 4, 2, 1);
       fill('#bfeeff', 19 * T - 7 + beat * 2, 12 * T + 6, 3, 1);
 
-      // Smoke off the smoker.
-      for (let i = 0; i < 3; i++) {
-        const age = (tick / 2 + i * 22) % 66;
-        const drift = Math.sin((age + i * 9) / 9) * 3;
-        fill(
-          age < 33 ? '#e9ecf2' : '#c9cfdd',
-          27 * T + 11 + drift,
-          11 * T - 3 - age / 3,
-          age < 44 ? 3 : 2,
-          age < 44 ? 3 : 2,
-        );
-      }
-
-      // Beacon on the Limelight roof, and the arcade cabinet's screen.
-      if (Math.floor(tick / 24) % 2)
-        fill('#f3ff9c', 34 * T + 6, 2 * T - 3, 4, 4);
-      fill('#3b3f52', 34 * T + 7, 2 * T + 1, 2, 3);
+      // The arcade cabinet's screen.
       fill(
         ['#4cc9f0', '#3ddc97', '#ffc93c'][Math.floor(tick / 18) % 3]!,
-        41 * T + 4,
+        50 * T + 4,
         11 * T + 5,
         8,
         4,
       );
 
-      g.drawImage(
-        sprite('left', 0, COACH, 'coach'),
-        12 * T - camX,
-        12 * T - camY,
-      );
+      const clock = context.reducedMotion ? 0 : tick;
+      for (const house of HOUSES) {
+        const left = house.x * T - camX;
+        if (left > VIEW_W + 20 || left < -HOUSE.w - 20) continue;
+        paintHouse(house, inside(fill, house), clock, camX, camY);
+      }
 
-      const step = player.moving
-        ? (Math.floor(tick / 6) + player.parity) % 2
-          ? 1
-          : 2
-        : 0;
-      g.drawImage(
-        sprite(player.facing, step),
-        Math.round(player.px) - camX,
-        Math.round(player.py) - camY,
-      );
+      // Everyone on foot, furthest away first so nearer people overlap them.
+      const walk = Math.floor(tick / 6) % 2;
+      const step: Step = player.moving && walk ? (player.parity ? 1 : 2) : 0;
+      const crowd = TOWNSFOLK.map((folk, i) => ({
+        x: folk.x * T,
+        y: folk.y * T,
+        rows: folk.counter ? 17 : PERSON.h,
+        art: sprite(folk.id, folk.look, folk.facing, 0, blinking(i + 1)),
+      }));
+      if (crawler) {
+        const { px, py, facing, rest } = crawler;
+        const crawl: Step = rest ? 0 : Math.floor(tick / 7) % 2 ? 1 : 2;
+        const shut = rest > 0 && blinking(9);
+        crowd.push({
+          x: Math.round(px),
+          y: Math.round(py),
+          rows: BABY.h,
+          art: crawling(facing, crawl, shut),
+        });
+      }
+      crowd.push({
+        x: Math.round(player.px),
+        y: Math.round(player.py),
+        rows: PERSON.h,
+        art: sprite(
+          coffee ? 'grant-coffee' : 'grant',
+          coffee ? CAFFEINATED : GRANT,
+          player.facing,
+          step,
+          blinking(0),
+        ),
+      });
+      crowd.sort((a, b) => a.y - b.y);
+      for (const { x, y, rows, art } of crowd) {
+        // Someone behind a counter is cut off at the waist, right on top of it.
+        const cut = rows < art.height;
+        const top = y + T - rows - (cut ? 0 : 1);
+        if (!cut) fill('rgba(27,22,64,.22)', x + 2, y + T - 3, 12, 3);
+        g.drawImage(
+          art,
+          0,
+          0,
+          PERSON.w,
+          rows,
+          x - camX,
+          top - camY,
+          PERSON.w,
+          rows,
+        );
+      }
+
+      // Left alone for a while, she sends up a heart.
+      if (crawler && crawler.rest > 60 && !context.reducedMotion) {
+        const rise = (crawler.rest - 60) % 150;
+        if (rise < 45)
+          heart(
+            fill,
+            crawler.px + 5 + Math.sin(rise / 6) * 2,
+            crawler.py - 4 - rise * 0.4,
+            '#ff6fa5',
+          );
+      }
+
+      // It stays hot, too.
+      if (coffee && !context.reducedMotion) {
+        const hand = { down: 2, right: 13, left: 2, up: 13 }[player.facing];
+        for (let i = 0; i < 2; i++) {
+          const rise = (tick + i * 24) % 48;
+          fill(
+            `rgba(255,255,255,${(0.85 * (1 - rise / 48)).toFixed(2)})`,
+            player.px + hand + Math.sin(rise / 7 + i * 2) * 1.4,
+            player.py - rise / 6,
+            1,
+            2,
+          );
+        }
+      }
+
+      // The coach's racket, bouncing a ball while he waits.
+      const bounce = Math.abs(Math.sin(clock / 14)) * 9;
+      fill(INK, 12 * T - 5, 12 * T + 1, 6, 7);
+      fill('#ffffff', 12 * T - 4, 12 * T + 2, 4, 5);
+      fill('#7a4a21', 12 * T - 2, 12 * T + 8, 2, 4);
+      fill('#d7f037', 12 * T - 3, 12 * T - 3 - bounce, 2, 2);
 
       if (pages.length) text.textContent = (pages[page] ?? '').slice(0, typed);
       box.classList.toggle(
         'is-waiting',
         pages.length > 0 && typed >= (pages[page] ?? '').length && !choosing,
       );
+      drawBlinds();
     },
   };
 }

@@ -1,4 +1,4 @@
-import { hero } from '../art';
+import { PERSON, person } from '../people';
 import { h } from '../dom';
 import { choose } from '../gesture';
 import {
@@ -301,12 +301,12 @@ export function createStarShelf(): Cart {
       backdrop = makeBackdrop(sky);
       sprites = {
         left: [0, 1, 2].map((step) =>
-          hero('left', step as 0 | 1 | 2).toCanvas(),
+          person('left', step as 0 | 1 | 2).toCanvas(),
         ),
         right: [0, 1, 2].map((step) =>
-          hero('right', step as 0 | 1 | 2).toCanvas(),
+          person('right', step as 0 | 1 | 2).toCanvas(),
         ),
-        up: [hero('up', 0).toCanvas()],
+        up: [person('up', 0).toCanvas()],
       };
       ui().classList.add('screen-stars');
 
@@ -553,7 +553,7 @@ export function createStarShelf(): Cart {
       g.drawImage(
         frame,
         column - 8,
-        SKY.ground - (sky.ridge[column] ?? 0) - 15,
+        SKY.ground - (sky.ridge[column] ?? 0) - (PERSON.h - 1),
       );
     },
   };

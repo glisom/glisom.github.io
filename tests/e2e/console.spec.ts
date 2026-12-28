@@ -687,3 +687,156 @@ test.describe('when the browser asks for dark', () => {
     );
   });
 });
+
+test.describe('the lid of the folding model', () => {
+  test.beforeEach(() => {
+    test.skip(
+      test.info().project.name !== 'phone',
+      'Only a phone gets the folding console.',
+    );
+  });
+
+  test('tapping the hinge shuts it, and tapping the lid opens it again', async ({
+    page,
+  }) => {
+    await openConsole(page, '/about/');
+    const gba = page.locator('[data-gba]');
+    const power = page.locator('[data-power]');
+
+    await page.getByRole('button', { name: 'Close the lid' }).tap();
+    await expect(gba).toHaveClass(/\bis-folded\b/);
+    await expect(page.locator('.sp-cover')).toBeVisible();
+    await expect(page.locator('[data-status]')).toHaveText(
+      'Lid closed. Game paused.',
+    );
+    await expect(power).toHaveAttribute('inert');
+
+    await page.getByRole('button', { name: 'Open the lid' }).tap();
+    await expect(gba).not.toHaveClass(/\bis-fold/);
+    await expect(power).not.toHaveAttribute('inert');
+    // The game is where it was left.
+    await expect(page.locator('.screen-quest')).toBeVisible();
+  });
+
+  test('dragging the lid follows the finger, and it swings home from wherever it is let go', async ({
+    page,
+  }) => {
+    await openConsole(page, '/');
+    const gba = page.locator('[data-gba]');
+    const box = (await gba.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const fold = () =>
+      gba.evaluate((node) => Number(node.style.getPropertyValue('--fold')));
+
+    // A short pull from the top edge is not enough, so it falls back open.
+    await page.mouse.move(x, box.y + 2);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y + box.height * 0.2, { steps: 4 });
+    expect(await fold()).toBeGreaterThan(0.2);
+    expect(await fold()).toBeLessThan(0.5);
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+    await expect(gba).not.toHaveClass(/\bis-fold/);
+
+    await page.mouse.move(x, box.y + 2);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y + box.height * 0.55, { steps: 4 });
+    await page.mouse.up();
+    await expect(gba).toHaveClass(/\bis-folded\b/);
+    expect(await fold()).toBe(1);
+
+    // Up from the lid opens it, and the click a drag ends in does not shut it.
+    const lid = (await page.locator('[data-fold]').boundingBox())!;
+    await page.mouse.move(x, lid.y + lid.height * 0.9);
+    await page.mouse.down();
+    await page.mouse.move(x, lid.y - lid.height * 0.4, { steps: 4 });
+    await page.mouse.up();
+    await expect(gba).not.toHaveClass(/\bis-fold/);
+  });
+
+  test('loading a cartridge opens a shut lid', async ({ page }) => {
+    await openConsole(page, '/');
+    await page.getByRole('button', { name: 'Close the lid' }).tap();
+    await page.locator('[data-cart="devlog"]').tap();
+    await expect(page.locator('[data-gba]')).not.toHaveClass(/\bis-fold/);
+    await expect(page.locator('.screen-devlog')).toBeVisible();
+  });
+});
+
+test.describe('the espresso machine in Grant Quest', () => {
+  test('is behind the coffee cart, and lets you out with B or a finished coffee', async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name !== 'desktop',
+      'One walk across town is plenty.',
+    );
+    await openConsole(page, '/about/');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.quest-hud')).toBeVisible();
+
+    // Run east along the road until the cart is due south, then down to it.
+    const camera = () =>
+      page
+        .locator('.quest-labels')
+        .evaluate(
+          (node) => -new DOMMatrix(getComputedStyle(node).transform).m41,
+        );
+    const cart = 35 * 16 - 112;
+    await page.keyboard.down('z');
+    await page.keyboard.down('ArrowRight');
+    await expect.poll(camera, { intervals: [10] }).toBeGreaterThan(cart - 50);
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.up('z');
+    await page.waitForTimeout(250);
+    while ((await camera()) < cart) {
+      await page.keyboard.press('ArrowRight', { delay: 30 });
+      await page.waitForTimeout(220);
+    }
+    await page.keyboard.down('ArrowDown');
+    await page.waitForTimeout(900);
+    await page.keyboard.up('ArrowDown');
+
+    const brew = page.locator('.brew');
+    const enter = async () => {
+      await expect(async () => {
+        await page.keyboard.press('x', { delay: 30 });
+        await expect(brew).toBeVisible({ timeout: 150 });
+      }).toPass();
+    };
+    await enter();
+    await page.keyboard.press('z');
+    await expect(brew).toHaveCount(0);
+    await expect(page.locator('.quest-hud')).toBeVisible();
+
+    await enter();
+    /** Press the moment the caption turns green, from inside the page. */
+    const onCue = () =>
+      page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const look = () => {
+              const ready =
+                document.querySelector<HTMLElement>('.brew.is-ready');
+              if (!ready) return requestAnimationFrame(look);
+              ready.click();
+              resolve();
+            };
+            look();
+          }),
+      );
+    await brew.click();
+    await onCue();
+    await expect(brew).toHaveAttribute('data-stage', 'tamp');
+    await onCue();
+    await expect(brew).toHaveAttribute('data-stage', 'pull');
+    await brew.click();
+    await onCue();
+    await expect(brew).toHaveAttribute('data-stage', 'done');
+    await brew.click();
+    await expect(brew).toHaveCount(0);
+    await expect(page.locator('.quest-box')).toContainText(
+      /A \d\d-second shot\. The barista nods\./,
+    );
+  });
+});

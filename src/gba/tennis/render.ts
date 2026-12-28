@@ -4,7 +4,7 @@
  * however the camera moves.
  */
 
-import { INK } from '../art';
+import { INK } from '../pix';
 import {
   COURT,
   VIEW,
