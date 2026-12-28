@@ -64,6 +64,13 @@ at the day the export was made: the date at the start of the file's name, or
 the newest date inside it. To leave a book out, add its Goodreads id to
 `exclude` in that file and run the import again.
 
+The tab icon and the iPhone home-screen icon are pixel drawings in
+`scripts/build-icons.mjs`, rows of letters like the game's sprites. After
+changing one, run `npm run icons:build`: it writes `favicon.svg`,
+`favicon-32.png` and `apple-touch-icon.png` to `public/`. Every page links to
+those three. The old `favicon.ico` is one of the kept legacy files described
+under Deployment: it still answers at its address, but no page uses it.
+
 The console is laid out in one 1000 by 600 space. The shell drawing in
 `Console.astro` uses those units and the buttons in `scene.css` use the same
 numbers as percentages, so a change to the outline means re-seating both.

@@ -32,6 +32,29 @@ test('all 34 non-error public artifacts return their independently expected medi
   }
 });
 
+test('every icon a page links to is served as a picture', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/', '/2026/09/01/vampire.html']) {
+    await page.goto(path);
+    const icons = await page
+      .locator('link[rel~="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) =>
+        links.map((link) => (link as HTMLLinkElement).href),
+      );
+    expect(
+      icons.map((href) => new URL(href).pathname),
+      path,
+    ).toEqual(['/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png']);
+    for (const href of icons) {
+      const response = await request.get(href);
+      expect(response.status(), href).toBe(200);
+      expect(response.headers()['content-type'], href).toMatch(/^image\//);
+    }
+  }
+});
+
 test("Math Run's own pages open outside the console and link to each other", async ({
   page,
   diagnostics,

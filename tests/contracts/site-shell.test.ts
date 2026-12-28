@@ -70,9 +70,10 @@ describe('built reading-page shell', () => {
         $('link[rel="alternate"][type="application/rss+xml"]').attr('href'),
         output,
       ).toBe('https://grantisom.com/feed.xml');
-      expect($('link[rel~="icon"][href="/favicon.ico"]'), output).toHaveLength(
+      expect($('link[rel~="icon"][href="/favicon.svg"]'), output).toHaveLength(
         1,
       );
+      expect(html, output).not.toContain('/favicon.ico');
       expect(html, output).not.toContain('/assets/js/darkmode.js');
       expect(html, output).not.toContain('/css/main.css');
     }

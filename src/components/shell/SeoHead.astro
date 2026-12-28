@@ -60,7 +60,9 @@ const serializedArticleJsonLd = articleJsonLd
   title={`${SITE.name} RSS feed`}
   href={`${SITE.origin}/feed.xml`}
 />
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta property="og:type" content={pageType} />
 <meta property="og:site_name" content={SITE.name} />
