@@ -1,6 +1,7 @@
 /*
  * One palette for the whole site: the console page and the booklet-style
- * reading pages (posts, app pages, legal).
+ * reading pages (posts, app pages, legal). It comes in two sets, day and
+ * night, and the browser's light or dark setting picks one.
  */
 :root {
   color-scheme: light;
@@ -9,6 +10,15 @@
   --sun: #ffc93c;
   --sun-deep: #f2b01e;
   --indigo: #5a4fb0;
+  --desk: #ffc93c;
+  --desk-dot: rgb(27 22 64 / 0.13);
+  /* The light that falls on the desk round the console. */
+  --desk-glow: rgb(255 255 255 / 0.5);
+  /* The hard shadow under every card and button. */
+  --shadow: #1b1640;
+  /* Ink for anything that stays yellow at night. */
+  --on-sun: #1b1640;
+  --scrim: rgb(27 22 64 / 0.62);
 
   /* Reading pages: a white booklet page with indigo ink */
   --paper: #fffdf6;
@@ -36,4 +46,33 @@
     'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --sans: var(--font-body);
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+/*
+ * Night. The desk goes dark, the paper turns to dark paper with pale ink, and
+ * the yellow is kept for small accents. The console's screen keeps its day
+ * colors (see .gba-screen in lcd.css): at night it is the lamp.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --indigo: #9d93f7;
+    --desk: #0d0b24;
+    --desk-dot: rgb(255 255 255 / 0.05);
+    --desk-glow: rgb(134 122 255 / 0.2);
+    --shadow: #372f82;
+    --scrim: rgb(4 3 14 / 0.74);
+
+    --paper: #17142f;
+    --paper-bright: #211d45;
+    --ink: #efecff;
+    --muted: #aca7d0;
+    --line: #2c2855;
+    --line-dark: #403a75;
+    --blue: #a99fff;
+    --blue-dark: #cbc5ff;
+    --black: #2a2560;
+    --accent-surface-hover: #6b60c6;
+  }
 }

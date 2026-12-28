@@ -4,10 +4,10 @@
  */
 
 body {
-  background-color: var(--sun);
+  background-color: var(--desk);
   background-image: radial-gradient(
     circle,
-    rgb(27 22 64 / 0.13) 1.3px,
+    var(--desk-dot) 1.3px,
     transparent 1.7px
   );
   background-size: 13px 13px;
@@ -21,7 +21,7 @@ body {
   z-index: 100;
   padding: 12px 18px;
   border-radius: 8px;
-  color: #fff;
+  color: var(--paper);
   background: var(--ink);
   font-weight: 700;
   transform: translateY(-180%);
@@ -80,7 +80,7 @@ body {
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--paper);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
   font-family: var(--font-pixel);
   font-size: 0.875rem;
   font-weight: 700;
@@ -91,12 +91,12 @@ body {
 
 .site-bar-console:hover {
   translate: 1px 1px;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow);
 }
 
 .site-bar-console:active {
   translate: 3px 3px;
-  box-shadow: 0 0 0 var(--ink);
+  box-shadow: 0 0 0 var(--shadow);
 }
 
 /* A handheld in three boxes: body, screen, button. */
@@ -138,7 +138,7 @@ body {
   border: 2px solid var(--ink);
   border-radius: 6px;
   background: var(--paper);
-  box-shadow: 8px 8px 0 var(--ink);
+  box-shadow: 8px 8px 0 var(--shadow);
 }
 
 .site-frame > main {
@@ -208,7 +208,7 @@ body {
   .site-frame {
     width: calc(100% - 24px);
     margin-bottom: 28px;
-    box-shadow: 5px 5px 0 var(--ink);
+    box-shadow: 5px 5px 0 var(--shadow);
   }
 
   .site-footer {

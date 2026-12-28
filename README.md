@@ -99,7 +99,15 @@ deploys `dist/` through the GitHub Pages workflow. The pre-cutover Jekyll state
 is preserved on the `legacy-jekyll` rollback branch; Jekyll remains historical
 rollback context, not the active post-cutover implementation.
 
-Launch is light-only. Legacy CSS, images, scripts, and compatibility aliases
-remain dormant, byte-stable output for old URLs and rollback safety. Do not
-activate, rewrite, or remove those assets until post-production cleanup is
-separately approved.
+The site has a day look and a night look, and the browser's light or dark
+setting picks one (`prefers-color-scheme`); there is no switch on the page.
+`src/styles/tokens.css` holds both sets of colors. By day the desk is yellow.
+At night the desk and the paper go dark, the console dims with the room, and
+its screen, which keeps its day colors, throws a glow that goes out when the
+console is switched off. `tests/contracts/night-mode.test.ts` checks both sets
+for contrast. Math Run's pages have their own styles and do not follow this.
+
+Legacy CSS, images, scripts (the old `darkmode.js` among them), and
+compatibility aliases remain dormant, byte-stable output for old URLs and
+rollback safety. Do not activate, rewrite, or remove those assets until
+post-production cleanup is separately approved.

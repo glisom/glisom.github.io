@@ -562,6 +562,10 @@ describe('detail component guards and responsive contract', () => {
     expect(
       contrastRatio(tokens['--muted'], tokens['--paper']),
     ).toBeGreaterThanOrEqual(4.5);
+    const night = declarations(':root', '(prefers-color-scheme: dark)');
+    expect(
+      contrastRatio(night['--muted'], night['--paper']),
+    ).toBeGreaterThanOrEqual(4.5);
     expect(declarations('.connected-label').color).toBe('var(--muted)');
     expect(declarations('.record-navigation-card>span').color).toBe(
       'var(--muted)',
