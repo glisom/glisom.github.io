@@ -1,0 +1,23 @@
+{
+  "name": "Grant Isom",
+  "short_name": "Grant Isom",
+  "description": "Grant Isom's site: a playable handheld console.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffc93c",
+  "theme_color": "#ffc93c",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-540.png",
+      "sizes": "540x540",
+      "type": "image/png"
+    }
+  ]
+}
