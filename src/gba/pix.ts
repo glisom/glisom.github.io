@@ -1,3 +1,6 @@
+/** The near-black every sprite is outlined in. */
+export const INK = '#1b1640';
+
 /**
  * A tiny bitmap. The same drawing code paints to a canvas in the browser and
  * to SVG at build time, so cartridge labels and in-game sprites share one
@@ -106,6 +109,13 @@ export class Pix {
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++)
         out.set(this.w - 1 - x, y, this.get(x, y));
+    return out;
+  }
+
+  crop(x: number, y: number, w: number, h: number): Pix {
+    const out = new Pix(w, h);
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) out.set(i, j, this.get(x + i, y + j));
     return out;
   }
 
