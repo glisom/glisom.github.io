@@ -7,30 +7,16 @@ import { load, type CheerioAPI } from 'cheerio';
 import postcss, { type Root } from 'postcss';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { extractLegalHtml } from '../../scripts/lib/legal-semantic';
-import { NOW_ITEMS } from '../../src/data/now';
-import { SOCIAL_LINKS } from '../../src/data/social';
+import { readPageCss } from '../helpers/built-styles';
 
 const execFileAsync = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 const distRoot = join(repositoryRoot, 'dist');
 
 const OUTPUTS = new Map([
-  ['/about/', 'about/index.html'],
   ['/listwithme/support/', 'listwithme/support/index.html'],
   ['/listwithme/privacy/', 'listwithme/privacy/index.html'],
-  ['/404.html', '404.html'],
 ]);
-
-const ABOUT_OPENING =
-  'I’m a software engineer in Kansas City, Missouri. I build AI agents at Limelight, run Groundwork AI, and make apps and tools of my own. This is where I share what I’m building and what I’m learning along the way.';
-const ABOUT_RIGHT_NOW =
-  'Most of my favorite projects start because I want something to exist, so I try making it. Here’s what has my attention right now.';
-const ABOUT_BACKGROUND =
-  'I taught myself to code at 16 and started a software consultancy while studying at the University of Kansas. At Cerner, I built patient-facing mobile apps and worked with Apple on early HealthKit integrations. I later became Head of Engineering at Illuminate, where our clinical AI helped care teams find missed findings in radiology reports. At RealWork, I built a mobile platform that reached more than 1,000 customers in its first year, then led the engineering team and development of an AI voice agent for home-service businesses. Today, I’m the Founding AI Engineer at Limelight, building agents that can handle real customer workflows reliably.';
-const ABOUT_OUTSIDE =
-  'Outside of software, I’m a dad and a tennis player with strong opinions about Kansas City barbecue and coffee.';
-const ABOUT_ELSEWHERE =
-  'Find my code on GitHub, my work history on LinkedIn, and follow me on X (Twitter). Get new posts through RSS or reach me by email.';
 
 let legalFixture: {
   support: ReturnType<typeof extractLegalHtml>;
@@ -58,31 +44,16 @@ function normalize(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
 
-function normalizeMediaQuery(query: string): string {
-  return query
-    .replace(/\s+/g, '')
-    .replace(/\(min-width:(\d+)px\)/g, '(width>=$1px)')
-    .replace(/\(max-width:(\d+)px\)/g, '(width<=$1px)');
-}
-
 function normalizeSelector(selector: string): string {
   return selector.replace(/\s+/g, ' ').replace(/,\s*/g, ',').trim();
 }
 
-function declarations(
-  selector: string,
-  query?: string,
-): Record<string, string> {
+/** Declarations for a selector outside any media query. */
+function declarations(selector: string): Record<string, string> {
   const result: Record<string, string> = {};
-  const wanted = query ? normalizeMediaQuery(query) : undefined;
 
   utilityStyles.walkRules((rule) => {
-    const parent = rule.parent;
-    const parentQuery =
-      parent?.type === 'atrule' && parent.name === 'media'
-        ? normalizeMediaQuery(parent.params)
-        : undefined;
-    if ((wanted ?? undefined) !== parentQuery) return;
+    if (rule.parent?.type === 'atrule') return;
     if (
       !rule.selectors.some(
         (candidate) =>
@@ -121,28 +92,18 @@ beforeAll(async () => {
     pages.set(pathname, load(html));
   }
 
-  const about = page('/about/');
-  const stylesheetPaths = about('link[rel="stylesheet"]')
-    .map((_, node) => about(node).attr('href'))
-    .get()
-    .filter((href): href is string => Boolean(href?.startsWith('/')));
-  const styles = await Promise.all(
-    stylesheetPaths.map((href) =>
-      readFile(join(distRoot, href.slice(1)), 'utf8'),
-    ),
+  utilityStyles = postcss.parse(
+    await readPageCss(distRoot, page('/listwithme/support/')),
   );
-  utilityStyles = postcss.parse([...styles, about('style').text()].join('\n'));
 }, 60_000);
 
-describe('quiet utility page family', () => {
-  it('emits exactly the four required utility outputs with one H1 and no placeholder links', async () => {
+describe('ListWithMe legal utility pages', () => {
+  it('emits both legal outputs with one H1, no placeholder links, and no artwork', async () => {
     expect(
       await Promise.all(
         [...OUTPUTS.values()].map((output) => exists(join(distRoot, output))),
       ),
-    ).toEqual([true, true, true, true]);
-    expect(await exists(join(distRoot, 'about.html'))).toBe(false);
-    expect(await exists(join(distRoot, '404/index.html'))).toBe(false);
+    ).toEqual([true, true]);
 
     for (const pathname of OUTPUTS.keys()) {
       expect(page(pathname)('h1'), `${pathname}: one H1`).toHaveLength(1);
@@ -150,105 +111,11 @@ describe('quiet utility page family', () => {
         page(pathname)('a[href="#"]'),
         `${pathname}: no placeholders`,
       ).toHaveLength(0);
-    }
-  });
-
-  it('renders the reviewed About story, real now items, and real social destinations', () => {
-    const about = page('/about/');
-    expect(about('[data-about-page]')).toHaveLength(1);
-    expect(normalize(about('h1').text())).toBe("Hi, I'm Grant.");
-    expect(
-      about('h2')
-        .map((_, heading) => normalize(about(heading).text()))
-        .get(),
-    ).toEqual([
-      'Right now',
-      'A little background',
-      'Outside the screen',
-      'Find me elsewhere',
-    ]);
-    expect(normalize(about('[data-about-opening]').text())).toBe(ABOUT_OPENING);
-    expect(normalize(about('[data-about-right-now]').text())).toBe(
-      ABOUT_RIGHT_NOW,
-    );
-    expect(
-      normalize(
-        about('[data-about-background] p')
-          .map((_, node) => about(node).text())
-          .get()
-          .join(' '),
-      ),
-    ).toBe(ABOUT_BACKGROUND);
-    expect(normalize(about('[data-about-outside]').text())).toBe(ABOUT_OUTSIDE);
-    expect(normalize(about('[data-about-elsewhere]').text())).toBe(
-      ABOUT_ELSEWHERE,
-    );
-    expect(
-      about('[data-now-item]')
-        .map((_, item) => ({
-          eyebrow: normalize(about(item).find('[data-now-eyebrow]').text()),
-          title: normalize(about(item).find('[data-now-title]').text()),
-        }))
-        .get(),
-    ).toEqual(NOW_ITEMS.map(({ eyebrow, title }) => ({ eyebrow, title })));
-    expect(
-      about('[data-about-socials] a')
-        .map((_, link) => ({
-          label: normalize(about(link).text()),
-          href: about(link).attr('href'),
-        }))
-        .get(),
-    ).toEqual(SOCIAL_LINKS.map(({ label, href }) => ({ label, href })));
-
-    const text = normalize(about('[data-about-page]').text());
-    expect(text).not.toMatch(
-      /RealWork Labs|résumé|services|testimonials|client logos/i,
-    );
-    expect(text).not.toContain('—');
-  });
-
-  it('uses one uncropped decorative belief-rings accent only on About', () => {
-    const about = page('/about/');
-    const accent = about('[data-about-accent]');
-    expect(accent).toHaveLength(1);
-    expect(accent.find('picture')).toHaveLength(1);
-    expect(
-      accent.find('source[type="image/avif"][srcset*="belief-rings"]'),
-    ).toHaveLength(1);
-    expect(
-      accent.find('source[type="image/webp"][srcset*="belief-rings"]'),
-    ).toHaveLength(1);
-    expect(accent.find('img[alt=""]')).toHaveLength(1);
-    expect(accent.find('[data-decorative="true"]')).toHaveLength(1);
-    expect(declarations('.about-accent img')['object-fit']).toBe('contain');
-
-    for (const pathname of [
-      '/listwithme/support/',
-      '/listwithme/privacy/',
-      '/404.html',
-    ]) {
       expect(
         page(pathname)('main picture, main [data-halftone-image]'),
+        `${pathname}: no artwork`,
       ).toHaveLength(0);
     }
-  });
-
-  it('marks About as current in desktop and mobile navigation without making it a collection', () => {
-    const about = page('/about/');
-    expect(
-      about('.rail-nav a[href="/about/"][aria-current="page"]'),
-    ).toHaveLength(1);
-    expect(
-      about(
-        'nav[aria-label="Mobile browse"] a[href="/about/"][aria-current="page"]',
-      ),
-    ).toHaveLength(1);
-    expect(
-      about('nav[aria-label="Mobile browse"] a[aria-current="page"]'),
-    ).toHaveLength(1);
-    expect(
-      about('nav[aria-label="Browse"] a[aria-current="page"]'),
-    ).toHaveLength(1);
   });
 
   it.each([
@@ -332,42 +199,8 @@ describe('quiet utility page family', () => {
     expect(normalize(matches.text())).toBe('Last updated: February 24, 2026');
   });
 
-  it('keeps prose readable and touch targets and anchored headings safe on phone', () => {
+  it('keeps legal prose readable and page actions touch-sized', () => {
     expect(declarations('.utility-prose')['max-width']).toBe('70ch');
-    expect(declarations('.about-copy')['max-width']).toBe('70ch');
-
-    for (const selector of [
-      '.utility-actions a',
-      '.about-links a',
-      '.not-found-actions a',
-    ]) {
-      expect(
-        declarations(selector)['min-height'],
-        `${selector}: phone target height`,
-      ).toBe('44px');
-    }
-    expect(
-      declarations('.legal-content :where(h2, h3)', '(max-width: 820px)')[
-        'scroll-margin-top'
-      ],
-    ).toContain('var(--mobile-header)');
-  });
-
-  it('renders a concise noindex 404 with exactly four useful destinations', () => {
-    const notFound = page('/404.html');
-    expect(notFound('[data-site-404]')).toHaveLength(1);
-    expect(normalize(notFound('h1').text())).toBe("That page isn't here.");
-    expect(normalize(notFound('[data-404-copy]').text())).toBe(
-      'I may have moved it while tinkering. The useful stuff is still close by.',
-    );
-    expect(
-      notFound('[data-404-actions] a')
-        .map((_, link) => notFound(link).attr('href'))
-        .get(),
-    ).toEqual(['/', '/blog/', '/projects/', '/app-library/']);
-    expect(
-      notFound('meta[name="robots"][content="noindex, nofollow"]'),
-    ).toHaveLength(1);
-    expect(notFound('input, [role="search"], form')).toHaveLength(0);
+    expect(declarations('.utility-actions a')['min-height']).toBe('44px');
   });
 });

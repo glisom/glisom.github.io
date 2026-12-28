@@ -9,10 +9,8 @@ interface SectionAnchor {
 
 interface Props {
   title: string;
-  railTitle?: string;
   description: string;
   canonicalPath: string;
-  parent?: string;
   lastUpdated?: string;
   sectionAnchors?: readonly SectionAnchor[];
   contactPath?: string;
@@ -20,15 +18,13 @@ interface Props {
   backLabel?: string;
   activeAbout?: boolean;
   noindex?: boolean;
-  variant?: 'about' | 'legal' | 'not-found';
+  variant?: 'legal';
 }
 
 const {
   title,
-  railTitle = title,
   description,
   canonicalPath,
-  parent,
   lastUpdated,
   sectionAnchors = [],
   contactPath,
@@ -41,14 +37,7 @@ const {
 const hasActions = Boolean(sectionAnchors.length || contactPath || backPath);
 ---
 
-<BaseLayout
-  {title}
-  {description}
-  {canonicalPath}
-  {activeAbout}
-  {noindex}
-  railContext={{ kind: 'utility', title: railTitle, parent }}
->
+<BaseLayout {title} {description} {canonicalPath} {activeAbout} {noindex}>
   <article
     class:list={['utility-page', variant && `utility-page--${variant}`]}
     data-utility-layout

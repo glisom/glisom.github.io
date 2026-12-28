@@ -1,0 +1,1348 @@
+/*
+ * Everything on the console's screen. The screen is authored at 240 by 160
+ * CSS pixels, the original handheld's resolution, and scaled as one piece by
+ * --k, so every size in this file is a count of on-screen pixels.
+ */
+
+.lcd {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 160px;
+  overflow: hidden;
+  color: var(--ink);
+  background: #fbfbf6;
+  font-family: var(--font-lcd);
+  font-size: 10px;
+  line-height: 9px;
+  transform: scale(var(--k, 1));
+  transform-origin: 0 0;
+  user-select: none;
+}
+
+/* The script sets --k. Until it has, the screen stays dark, not unscaled. */
+.scene:not(.is-ready) .lcd {
+  visibility: hidden;
+}
+
+.lcd[data-state='off'] {
+  background: #23262b;
+}
+
+.lcd[data-state='off'] > * {
+  display: none;
+}
+
+.lcd-canvas {
+  position: absolute;
+  inset: 0;
+  width: 240px;
+  height: 160px;
+  image-rendering: pixelated;
+}
+
+.lcd-ui,
+.lcd-boot {
+  position: absolute;
+  inset: 0;
+}
+
+.lcd :where(p, h2, h3) {
+  margin: 0;
+  font: inherit;
+}
+
+.lcd :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lcd :where(button) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The selection highlight is the focus indicator in here. */
+.lcd :where(a, button):focus-visible {
+  outline: none;
+}
+
+.lcd [hidden] {
+  display: none !important;
+}
+
+/* Faint dot-matrix lines; only worth drawing once a pixel is a few px wide. */
+.gba-screen {
+  container: screen / inline-size;
+}
+
+.lcd-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.07) 1px, transparent 1px) 0 0 / 100%
+      calc(100% / 160),
+    linear-gradient(90deg, rgb(0 0 0 / 0.07) 1px, transparent 1px) 0 0 /
+      calc(100% / 240) 100%;
+  pointer-events: none;
+}
+
+@container screen (max-width: 560px) {
+  .lcd-grid {
+    display: none;
+  }
+}
+
+/* ----- shared pieces ----------------------------------------------------- */
+
+.lcd-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 14px;
+  padding: 0 5px;
+  color: #fff;
+  background: var(--ink);
+}
+
+.lcd-bar h2 {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.lcd-hint {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 12px;
+  padding: 0 5px;
+  background: rgb(27 22 64 / 0.1);
+  white-space: pre;
+}
+
+.lcd-hint b {
+  display: grid;
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lcd-hint b:first-child {
+  margin-left: 0;
+}
+
+.lcd-hint span {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+.lcd-blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ----- boot -------------------------------------------------------------- */
+
+.lcd-boot {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: #fbfbf6;
+  --pace: 1;
+}
+
+.lcd-boot[data-length='short'] {
+  --pace: 0.4;
+}
+
+.boot-logo {
+  display: flex;
+  color: var(--indigo);
+  font-family: var(--font-brand);
+  font-size: 27px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 26px;
+}
+
+.boot-logo span {
+  animation:
+    drop calc(0.5s * var(--pace)) cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+    tint calc(1.3s * var(--pace)) linear backwards;
+  animation-delay: calc(var(--i) * 70ms * var(--pace));
+}
+
+@keyframes drop {
+  from {
+    translate: 0 -90px;
+  }
+}
+
+@keyframes tint {
+  0% {
+    color: #ff5e5b;
+  }
+  25% {
+    color: #ffc93c;
+  }
+  50% {
+    color: #3ddc97;
+  }
+  75% {
+    color: #4cc9f0;
+  }
+}
+
+.boot-advance {
+  margin-top: 1px;
+  padding-left: 7px;
+  color: #8f8aae;
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 7px;
+  line-height: 12px;
+  animation: slide calc(0.4s * var(--pace)) ease-out calc(0.85s * var(--pace))
+    backwards;
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+
+.boot-loading {
+  margin-top: 14px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 9px;
+  text-transform: uppercase;
+  animation: slide calc(0.3s * var(--pace)) ease-out calc(1.25s * var(--pace))
+    backwards;
+}
+
+/* ----- system menu ------------------------------------------------------- */
+
+.screen-system {
+  background: #fbfbf6;
+}
+
+.system-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 7px;
+  color: #fff;
+  background: var(--indigo);
+}
+
+.system-brand {
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.system-brand i {
+  color: #c9c3f2;
+  letter-spacing: 1px;
+}
+
+.system-list {
+  display: grid;
+  margin-top: 2px;
+}
+
+.system-row {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 14px;
+  padding: 0 7px;
+}
+
+.system-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.system-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.system-plain {
+  opacity: 0.7;
+}
+
+.system-row.is-selected {
+  color: #fff;
+  background: var(--ink);
+}
+
+.system-row.is-selected .system-plain {
+  opacity: 1;
+  color: var(--sun);
+}
+
+.system-row.is-selected .system-icon svg {
+  animation: hop 0.5s steps(2) infinite;
+}
+
+@keyframes hop {
+  50% {
+    translate: 0 -1px;
+  }
+}
+
+.system-blurb {
+  padding: 3px 7px 0;
+  border-top: 1px dotted var(--ink);
+  margin-top: 2px;
+}
+
+/* ----- dev log (blog) ---------------------------------------------------- */
+
+.screen-devlog {
+  background: #fbfbf6;
+}
+
+.screen-devlog .lcd-bar {
+  background: #2f6fde;
+}
+
+.devlog-list {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  left: 0;
+  height: 104px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.devlog-list::-webkit-scrollbar {
+  display: none;
+}
+
+.devlog-year {
+  height: 13px;
+  padding: 3px 5px 0;
+  color: #2f6fde;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 9px;
+}
+
+.devlog-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 13px;
+  padding: 0 5px 0 9px;
+}
+
+.devlog-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.devlog-date {
+  flex: none;
+  opacity: 0.65;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  font-weight: 500;
+}
+
+.devlog-row.is-selected {
+  color: #fff;
+  background: var(--ink);
+}
+
+.devlog-row.is-selected .devlog-date {
+  opacity: 1;
+  color: var(--sun);
+}
+
+.devlog-row.is-marquee .devlog-title {
+  text-overflow: clip;
+}
+
+.devlog-row.is-marquee .devlog-title span {
+  display: inline-block;
+  animation: marquee var(--time, 3s) ease-in-out infinite alternate;
+}
+
+@keyframes marquee {
+  0%,
+  18% {
+    translate: 0 0;
+  }
+  82%,
+  100% {
+    translate: var(--shift, 0) 0;
+  }
+}
+
+.devlog-summary {
+  position: absolute;
+  top: 118px;
+  right: 0;
+  left: 0;
+  display: -webkit-box;
+  height: 30px;
+  padding: 2px 5px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* ----- app arcade -------------------------------------------------------- */
+
+.screen-arcade {
+  color: #fff;
+  background: var(--ink);
+}
+
+.screen-arcade .lcd-bar {
+  background: #d42a7f;
+}
+
+.screen-arcade .lcd-hint {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.screen-arcade .lcd-hint b {
+  color: var(--ink);
+  background: #fff;
+}
+
+.arcade-grid {
+  position: absolute;
+  top: 19px;
+  left: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  gap: 3px;
+}
+
+.arcade-tile {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+
+.arcade-tile svg {
+  width: 20px;
+  height: 20px;
+}
+
+.arcade-tile.is-selected {
+  z-index: 1;
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 3px var(--sun);
+}
+
+.arcade-tile.is-selected svg {
+  animation: hop 0.5s steps(2) infinite;
+}
+
+.arcade-card {
+  position: absolute;
+  top: 18px;
+  right: 6px;
+  left: 110px;
+}
+
+.arcade-name {
+  color: var(--sun);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 11px;
+  text-transform: uppercase;
+}
+
+.arcade-status::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 3px;
+  background: #9aa3c7;
+}
+
+.arcade-status[data-live='true']::before {
+  background: #3ddc97;
+}
+
+.arcade-platform {
+  opacity: 0.7;
+}
+
+.arcade-summary {
+  display: -webkit-box;
+  margin-top: 3px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.arcade-links {
+  position: absolute;
+  top: 88px;
+  right: 6px;
+  left: 6px;
+  display: grid;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+}
+
+.arcade-link {
+  display: block;
+  height: 12px;
+  padding: 1px 5px 0 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.arcade-link.is-selected {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.arcade-link.is-selected::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  width: 4px;
+  height: 7px;
+  margin-top: 1px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.arcade-nolink {
+  padding: 3px 5px;
+  opacity: 0.7;
+}
+
+/* ----- skill tree -------------------------------------------------------- */
+
+.screen-skills {
+  color: #fff;
+  background: #1d2233;
+}
+
+.screen-skills .lcd-bar {
+  color: var(--ink);
+  background: #f28c28;
+}
+
+.skill-tree {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  left: 0;
+  height: 106px;
+}
+
+.skill-wires svg {
+  position: absolute;
+  inset: 0;
+  width: 240px;
+  height: 106px;
+  fill: none;
+  stroke: #5d6485;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.skill-root {
+  position: absolute;
+  width: 30px;
+  height: 16px;
+  color: var(--ink);
+  background: var(--sun);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* A branch name sits on its wire as a box of its own, between root and skills. */
+.skill-branch {
+  position: absolute;
+  height: 12px;
+  border: 1px solid #5d6485;
+  color: #c9cfe8;
+  background: #1d2233;
+  font-size: 9px;
+  line-height: 9px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.skill-node {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #f28c28;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+
+/* A diamond for a published skill. */
+.skill-node::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: #fff;
+  rotate: 45deg;
+}
+
+/* A padlock for a private one. */
+.skill-node[data-locked='true'] {
+  background: #3b4160;
+}
+
+.skill-node[data-locked='true']::before {
+  inset: 8px 4px 3px;
+  background: #9aa3c7;
+  rotate: none;
+}
+
+.skill-node[data-locked='true']::after {
+  content: '';
+  position: absolute;
+  inset: 3px 5px 7px;
+  border: 1px solid #9aa3c7;
+  border-bottom: 0;
+}
+
+.skill-node.is-selected {
+  box-shadow:
+    0 0 0 1px #1d2233,
+    0 0 0 3px #fff;
+  animation: hop 0.5s steps(2) infinite;
+}
+
+.skill-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 40px;
+  padding: 3px 6px 0;
+  color: var(--ink);
+  background: #fbfbf6;
+}
+
+.skill-name {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 9px;
+}
+
+.skill-about {
+  display: -webkit-box;
+  height: 18px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.skill-action {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #6b6889;
+}
+
+.skill-action b {
+  display: grid;
+  width: 9px;
+  height: 9px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1;
+}
+
+/* ----- link cable (contact) ---------------------------------------------- */
+
+.screen-link {
+  background: #fbfbf6;
+}
+
+.screen-link .lcd-bar {
+  background: #d03a2a;
+}
+
+.link-art {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  left: 30px;
+  display: flex;
+  align-items: center;
+}
+
+.link-unit {
+  position: relative;
+  width: 26px;
+  height: 16px;
+  flex: none;
+  border-radius: 3px 3px 6px 6px;
+  background: var(--indigo);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.link-unit::after {
+  content: '';
+  position: absolute;
+  inset: 3px 8px 5px;
+  background: #9fdcf5;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.link-wire {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: var(--ink);
+}
+
+.link-wire i {
+  position: absolute;
+  top: -1px;
+  width: 4px;
+  height: 4px;
+  background: #e04b3a;
+  animation: pulse 1.4s linear infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 4px);
+  }
+}
+
+.link-list {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  left: 0;
+  display: grid;
+  border-top: 1px dotted var(--ink);
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 15px;
+  padding: 0 7px;
+  border-bottom: 1px dotted var(--ink);
+}
+
+.link-label {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.link-detail {
+  opacity: 0.7;
+}
+
+.link-row.is-selected {
+  color: #fff;
+  background: var(--ink);
+}
+
+.link-row.is-selected .link-detail {
+  opacity: 1;
+  color: var(--sun);
+}
+
+/* ----- games: title cards and overlays ----------------------------------- */
+
+.quest-title,
+.tennis-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.quest-title {
+  color: #fff;
+  background: linear-gradient(#4cc9f0 0 46%, #7ddc9b 46% 52%, #58b368 52%);
+}
+
+.quest-logo,
+.tennis-logo {
+  font-family: var(--font-brand);
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 26px;
+  text-transform: uppercase;
+}
+
+.quest-logo {
+  color: var(--sun);
+  text-shadow:
+    2px 2px 0 var(--ink),
+    -1px -1px 0 var(--ink),
+    1px -1px 0 var(--ink),
+    -1px 1px 0 var(--ink);
+}
+
+.quest-tag,
+.tennis-tag {
+  max-width: 190px;
+  padding: 2px 6px;
+  color: #fff;
+  background: rgb(27 22 64 / 0.85);
+}
+
+.quest-title .lcd-blink,
+.tennis-title .lcd-blink {
+  margin-top: 6px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.quest-labels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 720px;
+  height: 288px;
+  pointer-events: none;
+}
+
+.quest-labels span {
+  position: absolute;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 9px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.quest-hud {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 5px 1px;
+  color: var(--sun);
+  background: rgb(27 22 64 / 0.88);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 9px;
+  transition: scale 0.15s;
+}
+
+.quest-hud.is-bumped {
+  scale: 1.35;
+}
+
+.quest-box {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  height: 46px;
+  padding: 6px 9px;
+  border: 2px solid var(--ink);
+  background: #fbfbf6;
+  box-shadow: inset 0 0 0 2px var(--indigo);
+  font-size: 11px;
+  line-height: 10px;
+  cursor: pointer;
+}
+
+.quest-box.is-waiting::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  width: 7px;
+  height: 4px;
+  background: var(--indigo);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: hop 0.5s steps(2) infinite;
+}
+
+.quest-choice {
+  position: absolute;
+  top: -19px;
+  right: -2px;
+  display: flex;
+  gap: 4px;
+  padding: 3px 7px 3px 3px;
+  border: 2px solid var(--ink);
+  background: #fbfbf6;
+}
+
+.quest-choice span {
+  padding-left: 8px;
+}
+
+.quest-choice span.is-selected {
+  background: linear-gradient(var(--ink), var(--ink)) 2px 50% / 3px 5px
+    no-repeat;
+}
+
+/*
+ * A rally plays on the canvas behind the tennis title, so each line of text
+ * sits on its own solid plate and stays readable over anything.
+ */
+.tennis-title {
+  color: #fff;
+  background: rgb(16 14 44 / 0.45);
+}
+
+.tennis-logo {
+  padding: 6px 10px 5px;
+  border: 2px solid #d7f037;
+  color: #d7f037;
+  background: var(--ink);
+}
+
+.tennis-logo i {
+  display: block;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 5px;
+  line-height: 16px;
+}
+
+.tennis-title .tennis-tag,
+.tennis-title .lcd-blink {
+  background: var(--ink);
+}
+
+.tennis-title .lcd-blink {
+  padding: 2px 6px 1px;
+}
+
+/* The scoreboard: a row each, with games won and the points in this game. */
+.tennis-board {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  gap: 1px;
+  padding: 2px 3px 1px;
+  border: 1px solid #fff;
+  color: #fff;
+  background: var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 8px;
+}
+
+.tennis-row {
+  display: grid;
+  grid-template-columns: 4px 22px 7px 13px;
+  gap: 3px;
+  align-items: center;
+}
+
+/* A ball marks whoever is serving. */
+.tennis-row::before {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  content: '';
+}
+
+.tennis-row.is-serving::before {
+  background: #d7f037;
+}
+
+.tennis-row b {
+  color: var(--sun);
+  text-align: center;
+}
+
+.tennis-points {
+  text-align: right;
+}
+
+.tennis-banner {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 3px 8px 2px;
+  translate: -50% 0;
+  border: 2px solid var(--ink);
+  background: var(--sun);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 9px;
+  white-space: nowrap;
+}
+
+.tennis-banner small {
+  font-size: 7px;
+  font-weight: 600;
+  line-height: 8px;
+}
+
+/* Between matches: who is next, or how the last one went. */
+.tennis-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 168px;
+  justify-items: center;
+  gap: 5px;
+  padding: 10px 8px 8px;
+  translate: -50% -50%;
+  border: 2px solid var(--ink);
+  background: var(--sun);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 10px;
+  text-align: center;
+}
+
+.tennis-card strong {
+  font-family: var(--font-brand);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 18px;
+  text-transform: uppercase;
+}
+
+.tennis-card small {
+  padding: 2px 6px 1px;
+  color: #fff;
+  background: var(--ink);
+  font-size: 8px;
+  line-height: 9px;
+}
+
+/* ----- star shelf (reading) --------------------------------------------- */
+
+/*
+ * The sky is on the canvas underneath. Every piece of text sits on a solid
+ * plate in the color of the sky or the ground behind it, so it stays
+ * readable whatever is drawn there.
+ */
+.screen-stars {
+  --night: #090722;
+  --land: #0b0920;
+  --dusk: #b9b4e6;
+  color: #e9e6ff;
+}
+
+.stars-head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 12px;
+  padding: 0 5px;
+  background: var(--night);
+}
+
+.stars-head h2 {
+  color: #ffe58a;
+  font-family: var(--font-brand);
+  font-size: 9px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 10px;
+  text-transform: uppercase;
+}
+
+.stars-count {
+  color: var(--dusk);
+  white-space: pre;
+}
+
+.stars-years span {
+  position: absolute;
+  top: 111px;
+  color: #9c97d6;
+  background: var(--land);
+  line-height: 8px;
+}
+
+.stars-panel {
+  position: absolute;
+  top: 120px;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  height: 28px;
+  padding: 0 6px;
+  background: var(--land);
+}
+
+.stars-title {
+  overflow: hidden;
+  grid-column: 1 / -1;
+  color: #fff;
+  font-size: 15px;
+  line-height: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stars-title[href] {
+  text-decoration: underline dotted #8ea2ff;
+  text-underline-offset: 1px;
+}
+
+/* While the sky fills in, the panel is a calendar. */
+.is-filling .stars-title {
+  color: #ffe58a;
+}
+
+.stars-by,
+.stars-when {
+  overflow: hidden;
+  line-height: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stars-when,
+.stars-facts {
+  color: var(--dusk);
+}
+
+.stars-facts {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 7px;
+  line-height: 8px;
+  white-space: nowrap;
+}
+
+.stars-series {
+  overflow: hidden;
+  margin-left: auto;
+  color: #a9b8ff;
+  text-overflow: ellipsis;
+}
+
+.stars-rating {
+  display: flex;
+  gap: 1px;
+}
+
+.stars-rating i {
+  width: 4px;
+  height: 4px;
+  background: #3a3670;
+}
+
+.stars-rating i.is-on {
+  background: #ffe58a;
+}
+
+.stars-rating i.is-half {
+  background: linear-gradient(90deg, #ffe58a 50%, #3a3670 50%);
+}
+
+.screen-stars .lcd-hint {
+  color: var(--dusk);
+  background: #17133a;
+}
+
+.screen-stars .lcd-hint b {
+  color: var(--ink);
+  background: #e9e6ff;
+}
+
+.screen-stars .lcd-hint span {
+  opacity: 1;
+}
+
+.has-key .stars-panel,
+.has-key .stars-years {
+  visibility: hidden;
+}
+
+.stars-key {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 186px;
+  padding: 5px 7px 6px;
+  translate: -50% 0;
+  border: 1px solid #8ea2ff;
+  background: var(--night);
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 0.5);
+}
+
+.stars-key h2 {
+  margin-bottom: 3px;
+  color: #ffe58a;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.stars-key ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stars-tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.stars-keys {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px dotted #5a56a0;
+  color: var(--dusk);
+}
+
+.stars-tones span {
+  color: var(--dusk);
+}
+
+/* The word is the color of the rings it explains. */
+.stars-ring {
+  color: #7ce8c3;
+}
+
+.stars-tones span::before {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 2px;
+  background: var(--tone);
+  content: '';
+}
+
+/* ----- game over (404) ---------------------------------------------------- */
+
+.screen-gameover {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #fff;
+  background: var(--ink);
+  text-align: center;
+}
+
+.gameover-title {
+  color: #ff5e5b;
+  font-family: var(--font-brand);
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 30px;
+  text-shadow: 2px 2px 0 #000;
+  text-transform: uppercase;
+}
+
+.gameover-continue {
+  margin-top: 8px;
+  color: var(--sun);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}

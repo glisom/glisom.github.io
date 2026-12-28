@@ -23,7 +23,6 @@ async function buildWithContentGraphRoute(): Promise<string> {
     '.astro',
     '.git',
     '.superpowers',
-    'design-reference',
     'dist',
     'node_modules',
   ]);

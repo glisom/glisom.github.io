@@ -68,6 +68,11 @@ describe('crawl policy coverage', () => {
     expect(
       policies.filter(({ mode }) => mode === 'repaired-asset'),
     ).toHaveLength(4);
+    expect(
+      policies
+        .filter(({ mode }) => mode === 'retired-route')
+        .map(({ path }) => path),
+    ).toEqual(['/app-library/', '/skill-library/']);
 
     expect(() =>
       buildCrawlPolicies(routes, assets, {
@@ -93,6 +98,24 @@ describe('crawl policy coverage', () => {
         migrationAllowances,
       }),
     ).toThrow(/unknown.*\/not-an-oracle-route\//i);
+    expect(() =>
+      buildCrawlPolicies(routes, assets, {
+        groups: {
+          ...groups,
+          retiredRoutes: [...groups.retiredRoutes, '/blog/'],
+        },
+        migrationAllowances,
+      }),
+    ).toThrow(/retired.*still a route.*\/blog\//i);
+    expect(() =>
+      buildCrawlPolicies(routes, assets, {
+        groups: {
+          ...groups,
+          retiredRoutes: [...groups.retiredRoutes, '/app-library/'],
+        },
+        migrationAllowances,
+      }),
+    ).toThrow(/duplicate.*\/app-library\//i);
   });
 
   it('rejects a migration allowance with the right id but a wrong field, operation, count, or replacement', () => {
@@ -384,6 +407,31 @@ describe('structured crawl comparison', () => {
         context([policy]),
       ),
     ).toEqual([expect.objectContaining({ path, field: 'candidate.status' })]);
+  });
+
+  it('accepts a retired route that answers with the not-found page and rejects one still served', () => {
+    const path = '/app-library/';
+    const policy: CrawlPolicy = { path, mode: 'retired-route' };
+    const baseline = htmlResult(path, { status: 404 });
+    const notFound = htmlResult(path, {
+      status: 404,
+      canonical: 'https://grantisom.com/404.html',
+    });
+    expect(compareCrawls([baseline], [notFound], context([policy]))).toEqual(
+      [],
+    );
+    expect(
+      compareCrawls([baseline], [htmlResult(path)], context([policy])),
+    ).toEqual([expect.objectContaining({ path, field: 'candidate.status' })]);
+    expect(
+      compareCrawls(
+        [baseline],
+        [{ ...notFound, contentType: 'text/plain' }],
+        context([policy]),
+      ),
+    ).toEqual([
+      expect.objectContaining({ path, field: 'candidate.contentType' }),
+    ]);
   });
 
   it('rejects a new route already present in production and a changed compatibility hash', () => {

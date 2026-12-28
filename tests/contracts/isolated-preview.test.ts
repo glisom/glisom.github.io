@@ -136,20 +136,25 @@ async function createHarness() {
     `${JSON.stringify(fixtureManifest, null, 2)}\n`,
   );
 
-  const [{ routes }, { assets }, expectedCandidate] = await Promise.all([
-    readFile(
-      resolve(repositoryRoot, 'tests/fixtures/public-routes.json'),
-      'utf8',
-    ).then(JSON.parse),
-    readFile(
-      resolve(repositoryRoot, 'tests/fixtures/legacy-assets.json'),
-      'utf8',
-    ).then(JSON.parse),
-    readFile(
-      resolve(repositoryRoot, 'docs/qa/crawls/astro-preview.json'),
-      'utf8',
-    ).then(JSON.parse),
-  ]);
+  const [{ routes }, { assets }, { retiredRoutes }, expectedCandidate] =
+    await Promise.all([
+      readFile(
+        resolve(repositoryRoot, 'tests/fixtures/public-routes.json'),
+        'utf8',
+      ).then(JSON.parse),
+      readFile(
+        resolve(repositoryRoot, 'tests/fixtures/legacy-assets.json'),
+        'utf8',
+      ).then(JSON.parse),
+      readFile(
+        resolve(repositoryRoot, 'tests/fixtures/crawl-policies.json'),
+        'utf8',
+      ).then(JSON.parse),
+      readFile(
+        resolve(repositoryRoot, 'docs/qa/crawls/astro-preview.json'),
+        'utf8',
+      ).then(JSON.parse),
+    ]);
   const outputByPath = new Map<string, string>([
     ...routes.map((route: { canonicalPath: string; outputPath: string }) => [
       route.canonicalPath,
@@ -178,6 +183,11 @@ async function createHarness() {
   // These pages were added after the captured launch crawl.
   for (const path of ['/projects/vampire/', '/skills/skill-thief/']) {
     responseContractByPath.set(path, { status: 200, contentType: 'text/html' });
+  }
+  // These were retired after that crawl; a static host answers them with 404.html.
+  for (const path of retiredRoutes as string[]) {
+    outputByPath.set(path, '404.html');
+    responseContractByPath.set(path, { status: 404, contentType: 'text/html' });
   }
   const requestedUrls: string[] = [];
 

@@ -1,0 +1,56 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { CartMeta } from '../../data/carts';
+import { icon } from '../../gba/art';
+
+interface Props {
+  cart: CartMeta;
+}
+
+/*
+ * Label art is optional. A 16:9 picture in src/assets/carts/ named after the
+ * cartridge (quest, devlog, arcade, skills, tennis, stars, link; png, jpg or webp)
+ * fills the label, and the title and mark move onto solid corner tabs.
+ * Without one, the label keeps its drawn icon.
+ */
+const pictures = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/carts/*.{png,jpg,jpeg,webp}',
+  { eager: true },
+);
+
+const { cart } = Astro.props;
+const picture = Object.entries(pictures).find(([path]) =>
+  path.split('/').pop()?.startsWith(`${cart.id}.`),
+)?.[1].default;
+const art = icon(cart.id).toSvg();
+const colors = `--label-base:${cart.label.base};--label-ink:${cart.label.ink};--label-panel:${cart.label.panel}`;
+---
+
+<button
+  class:list={['cart', picture && 'has-picture']}
+  type="button"
+  data-cart={cart.id}
+  aria-pressed="false"
+  aria-label={`Play ${cart.title}: ${cart.plain}`}
+  style={colors}
+>
+  <span class="cart-label">
+    {
+      picture && (
+        <Image
+          class="cart-picture"
+          src={picture}
+          alt=""
+          data-decorative="true"
+          width={480}
+          loading="eager"
+          draggable="false"
+        />
+      )
+    }
+    <span class="cart-title">{cart.title}</span>
+    <span class="cart-mark" aria-hidden="true">Grant Boy Advance</span>
+    <span class="cart-art" aria-hidden="true" set:html={art} />
+  </span>
+</button>

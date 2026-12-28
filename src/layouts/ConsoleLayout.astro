@@ -1,0 +1,248 @@
+---
+/*
+ * The Grant Boy Advance. Every top-level address renders this same page; the
+ * only difference is which cartridge is already in the slot.
+ */
+import '@fontsource/kanit/latin-800-italic.css';
+import '@fontsource/kanit/latin-900-italic.css';
+import '@fontsource/pixelify-sans/latin-500.css';
+import '@fontsource/pixelify-sans/latin-600.css';
+import '@fontsource/pixelify-sans/latin-700.css';
+import '@fontsource/jersey-10/latin-400.css';
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-700.css';
+import '../styles/tokens.css';
+import '../styles/gba/scene.css';
+import '../styles/gba/lcd.css';
+import Booklet from '../components/gba/Booklet.astro';
+import Cartridge from '../components/gba/Cartridge.astro';
+import Console from '../components/gba/Console.astro';
+import SeoHead from '../components/shell/SeoHead.astro';
+import { CARTS, cartById, type CartId } from '../data/carts';
+import { loadContentGraph } from '../lib/content/load';
+import { buildGbaData } from '../lib/gba/data';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  /** The cartridge that is already inserted when the page loads. */
+  boot?: CartId;
+  /** The 404 page: the screen opens on "Game Over" and the page is not indexed. */
+  gameOver?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  boot,
+  gameOver = false,
+} = Astro.props;
+const graph = await loadContentGraph();
+// "<" is escaped so no post title can close the script element early.
+const data = JSON.stringify(buildGbaData(graph)).replace(/</g, '\\u003c');
+const booted = boot ? cartById(boot) : undefined;
+
+const SHELLS = [
+  { id: 'indigo', name: 'Indigo', color: '#5d52b5' },
+  { id: 'glacier', name: 'Glacier', color: '#44aec4' },
+  { id: 'fuchsia', name: 'Fuchsia', color: '#e0468f' },
+  { id: 'arctic', name: 'Arctic', color: '#eceef4' },
+  { id: 'onyx', name: 'Onyx', color: '#2f3138' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      noindex={gameOver}
+    />
+  </head>
+  <body class="gba-body">
+    <a class="skip-link" href="#booklet">Skip to the plain list of everything</a
+    >
+    <main
+      class="scene"
+      data-grant-boy
+      data-shell="indigo"
+      data-boot={boot}
+      data-game-over={gameOver ? '' : undefined}
+      id="main-content"
+    >
+      <header class="scene-top">
+        <div class="nameplate">
+          <h1>
+            Grant Isom{booted && <span class="sr-only">: {booted.plain}</span>}{
+              gameOver && <span class="sr-only">: page not found</span>
+            }
+          </h1>
+          {
+            gameOver ? (
+              <p>That page isn’t here. Pick a cartridge to keep going.</p>
+            ) : (
+              <p>
+                Software engineer in Kansas City, building AI agents. Pick a
+                cartridge to look around.
+              </p>
+            )
+          }
+        </div>
+
+        <p class="zoom-hint">
+          <kbd>Arrows</kbd> move, <kbd>X</kbd> is A, <kbd>Z</kbd> is B,{' '}
+          <kbd>Esc</kbd> backs out.
+        </p>
+
+        <div class="scene-tools">
+          <p id="shell-label">Shell</p>
+          <div class="swatches" role="group" aria-labelledby="shell-label">
+            {
+              SHELLS.map((shell) => (
+                <button
+                  class="swatch"
+                  type="button"
+                  data-shell-pick={shell.id}
+                  aria-pressed={shell.id === 'indigo' ? 'true' : 'false'}
+                  aria-label={`${shell.name} shell`}
+                  style={`--swatch:${shell.color}`}
+                />
+              ))
+            }
+            <button
+              class="swatch"
+              type="button"
+              data-shell-pick="gold"
+              aria-pressed="false"
+              aria-label="Gold shell"
+              style="--swatch:#e3b23a"
+              hidden></button>
+          </div>
+          <button
+            class="sound-toggle"
+            type="button"
+            data-sound
+            aria-pressed="true"
+            aria-label="Turn sound off"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1.5 6h3l4-3.2v10.4l-4-3.2h-3z" fill="currentColor"
+              ></path>
+              <path
+                class="sound-waves"
+                d="M10.8 5.6c.9.6 1.4 1.4 1.4 2.4s-.5 1.8-1.4 2.4M12.6 3.6c1.5 1.1 2.3 2.6 2.3 4.4s-.8 3.3-2.3 4.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"></path>
+              <path
+                class="sound-cross"
+                d="M11.2 6l3.6 4M14.8 6l-3.6 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"></path>
+            </svg>
+          </button>
+          <div class="zoom-tools" role="group" aria-label="Screen size">
+            <button
+              class="zoom-step"
+              type="button"
+              data-zoom-step="-1"
+              aria-disabled="true"
+              aria-label="Zoom out"
+              title="Zoom out (-)"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle
+                  cx="6.8"
+                  cy="6.8"
+                  r="4.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"></circle>
+                <path
+                  d="M10.3 10.3l4 4M4.6 6.8h4.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"></path>
+              </svg>
+            </button>
+            <button
+              class="zoom-step"
+              type="button"
+              data-zoom-step="1"
+              aria-disabled="false"
+              aria-label="Zoom in"
+              title="Zoom in (+)"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle
+                  cx="6.8"
+                  cy="6.8"
+                  r="4.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"></circle>
+                <path
+                  d="M10.3 10.3l4 4M4.6 6.8h4.4M6.8 4.6v4.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <ul class="shelf" aria-label="Cartridges">
+        {
+          CARTS.map((cart) => (
+            <li class="bay" data-bay={cart.id}>
+              {cart.id !== boot && <Cartridge cart={cart} />}
+              <span class="bay-name">{cart.plain}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="stage">
+        <Console>
+          {booted && <Cartridge cart={booted} />}
+        </Console>
+      </div>
+
+      <footer class="scene-foot">
+        <p class="scene-hint">
+          <span class="hint-keys">
+            Click a cartridge, or drag it into the console.{' '}
+            <kbd>Arrows</kbd> move, <kbd>X</kbd> is A, <kbd>Z</kbd> is B,{' '}
+            <kbd>Esc</kbd> ejects.
+            <span class="hint-zoom">
+              {' '}
+              <kbd>+</kbd> zooms in.
+            </span>
+          </span>
+          <span class="hint-touch">
+            Tap a cartridge to load it. Tap it again to take it out.
+          </span>
+        </p>
+        <Booklet graph={graph} />
+      </footer>
+
+      <p class="sr-only" role="status" data-status></p>
+    </main>
+
+    <script is:inline type="application/json" id="gba-data" set:html={data} />
+    <script>
+      import '../gba/console';
+    </script>
+  </body>
+</html>

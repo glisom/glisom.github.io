@@ -1,14 +1,9 @@
 ---
-import EvidenceGrid from '../components/home/EvidenceGrid.astro';
-import Hero from '../components/home/Hero.astro';
-import HomeLayout from '../layouts/HomeLayout.astro';
-import { selectHomepageContent } from '../lib/content/homepage';
-import { loadContentGraph } from '../lib/content/load';
-
-const content = selectHomepageContent(await loadContentGraph());
+import ConsoleLayout from '../layouts/ConsoleLayout.astro';
 ---
 
-<HomeLayout>
-  <Hero />
-  <EvidenceGrid content={content} />
-</HomeLayout>
+<ConsoleLayout
+  title="Grant Isom | Software Engineer · Applied AI"
+  description="Grant Isom's site is a playable handheld console. Load a cartridge to read the blog, see his apps, or walk through his career."
+  canonicalPath="/"
+/>

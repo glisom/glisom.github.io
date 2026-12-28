@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openConsole } from './console-helpers';
 import { expect, test } from './fixtures';
 
 async function exercise(
@@ -54,28 +55,56 @@ test('authored external actions expose exact, safe destinations', async ({
   );
 });
 
-test('catalog entries link straight to their products or public sources', async ({
+test('the console and its booklet link straight to products and public sources', async ({
   page,
 }) => {
-  for (const [path, , url] of [
-    ['/app-library/', 'Obsidian', 'https://obsidian.md'],
-    ['/projects/', 'HealthQL', 'https://github.com/glisom/HealthQL'],
-    ['/skill-library/', 'Impeccable', 'https://github.com/pbakaus/impeccable'],
-    ['/skills/', 'skill-thief', 'https://github.com/glisom/skill-thief'],
-  ]) {
-    await page.goto(path);
-    const link = page.locator(`a[href="${url}"]`);
-    await expect(link).toHaveCount(1);
-    await expect(link).toBeVisible();
-  }
-  await page.goto('/skills/');
+  const external = async (selector: string) => {
+    const link = page.locator(selector);
+    await expect(link, selector).toHaveCount(1);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /\bnoopener\b/);
+    return link;
+  };
+
+  await openConsole(page, '/projects/');
+  await page.locator('.arcade-tile[aria-label="HealthQL"]').click();
+  await expect(page.locator('.arcade-name')).toHaveText('HealthQL');
   await expect(
-    page.locator('a[href^="/skills/"]:not([href="/skills/"])'),
+    await external(
+      '.screen-arcade a.arcade-link[href="https://github.com/glisom/HealthQL"]',
+    ),
+  ).toBeVisible();
+  await external(
+    'details[data-booklet] a[href="https://github.com/glisom/HealthQL"]',
+  );
+
+  await openConsole(page, '/skills/');
+  await expect(
+    await external(
+      '.screen-skills a.skill-node[href="https://github.com/glisom/skill-thief"]',
+    ),
+  ).toBeVisible();
+  await external(
+    'details[data-booklet] a[href="https://github.com/glisom/skill-thief"]',
+  );
+  // A private skill is listed but has nowhere public to go.
+  await expect(
+    page.locator('.skill-node[aria-label^="write-like-grant"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('a.skill-node[aria-label^="write-like-grant"]'),
   ).toHaveCount(0);
   await expect(
     page
-      .locator('[data-authored-skill]')
+      .locator('details[data-booklet] li')
       .filter({ hasText: 'write-like-grant' })
       .locator('a'),
+  ).toHaveCount(0);
+
+  // Apps and skills have no detail pages of their own.
+  await expect(
+    page.locator(
+      'a[href^="/skills/"]:not([href="/skills/"]), a[href^="/projects/"]:not([href="/projects/"])',
+    ),
   ).toHaveCount(0);
 });

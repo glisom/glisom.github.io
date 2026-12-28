@@ -9,7 +9,7 @@ import { loadSourceGraph } from './lib/source-graph';
 const EXPECTED_COUNTS = {
   blog: 23,
   'app-library': 11,
-  projects: 5,
+  projects: 6,
   'skill-library': 6,
   skills: 7,
 } as const;

@@ -1,5 +1,5 @@
 ---
-import defaultSocialImage from '../../assets/social/default-og-v2.png';
+import defaultSocialImage from '../../assets/social/default-og-v3.png';
 import { SITE } from '../../data/site';
 import { resolveCanonicalUrl } from '../../lib/discovery/canonical';
 import type { BaseLayoutProps } from '../../types/content';
@@ -14,7 +14,8 @@ const {
   publishedAt,
   updatedAt,
   noindex = false,
-} = Astro.props as BaseLayoutProps;
+  themeColor = '#ffc93c',
+} = Astro.props as BaseLayoutProps & { themeColor?: string };
 
 const canonicalUrl = resolveCanonicalUrl(canonicalPath, canonicalOverride);
 const socialImageUrl = new URL(
@@ -48,7 +49,7 @@ const serializedArticleJsonLd = articleJsonLd
 ---
 
 <meta charset="utf-8" />
-<meta name="theme-color" content="#171819" />
+<meta name="theme-color" content={themeColor} />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={metadataDescription} />
@@ -59,7 +60,9 @@ const serializedArticleJsonLd = articleJsonLd
   title={`${SITE.name} RSS feed`}
   href={`${SITE.origin}/feed.xml`}
 />
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta property="og:type" content={pageType} />
 <meta property="og:site_name" content={SITE.name} />

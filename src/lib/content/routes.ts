@@ -36,20 +36,8 @@ export function buildRouteManifest(
       inSitemap: true,
     },
     {
-      canonicalPath: '/app-library/',
-      outputPath: 'app-library/index.html',
-      kind: 'page',
-      inSitemap: true,
-    },
-    {
       canonicalPath: '/projects/',
       outputPath: 'projects/index.html',
-      kind: 'page',
-      inSitemap: true,
-    },
-    {
-      canonicalPath: '/skill-library/',
-      outputPath: 'skill-library/index.html',
       kind: 'page',
       inSitemap: true,
     },

@@ -1,8 +1,14 @@
 ---
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-400-italic.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/kanit/latin-900-italic.css';
+import '@fontsource/pixelify-sans/latin-700.css';
 import '@phosphor-icons/web/regular';
-import IdentityRail from '../components/shell/IdentityRail.astro';
-import MobileHeader from '../components/shell/MobileHeader.astro';
 import SeoHead from '../components/shell/SeoHead.astro';
+import SiteBar from '../components/shell/SiteBar.astro';
 import SiteFooter from '../components/shell/SiteFooter.astro';
 import SkipLink from '../components/shell/SkipLink.astro';
 import '../styles/tokens.css';
@@ -21,12 +27,7 @@ const props = Astro.props as BaseLayoutProps;
   </head>
   <body>
     <SkipLink />
-    <IdentityRail
-      activeCollection={props.activeCollection}
-      activeAbout={props.activeAbout}
-      railContext={props.railContext}
-    />
-    <MobileHeader
+    <SiteBar
       activeCollection={props.activeCollection}
       activeAbout={props.activeAbout}
     />

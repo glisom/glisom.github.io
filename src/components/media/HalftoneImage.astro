@@ -60,15 +60,17 @@ const {
     height: 100%;
   }
 
+  /* The artwork is ink on near-white, so multiplying drops its paper into ours. */
   .halftone-image :global(img) {
     object-fit: cover;
-    filter: invert(1) hue-rotate(180deg) saturate(0.55) contrast(1.2);
-    mix-blend-mode: screen;
+    mix-blend-mode: multiply;
   }
+  /* Drawn on black: flip it to ink on white first. */
   .halftone-image--dark :global(img) {
-    filter: saturate(0.65) contrast(1.5) brightness(1.1);
+    filter: invert(1) hue-rotate(180deg) contrast(1.15);
   }
+  /* Pale lime linework that needs darkening to read on paper. */
   .halftone-image--fine :global(img) {
-    filter: grayscale(1) invert(1) contrast(3) brightness(2);
+    filter: grayscale(1) contrast(4) brightness(0.92);
   }
 </style>

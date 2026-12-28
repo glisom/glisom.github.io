@@ -126,7 +126,7 @@ export function validateGitStatus(gitStatus) {
 }
 
 async function loadCrawlPaths() {
-  const [routes, assets] = await Promise.all([
+  const [routes, assets, policies] = await Promise.all([
     readFile(
       new URL('../tests/fixtures/public-routes.json', import.meta.url),
       'utf8',
@@ -135,9 +135,14 @@ async function loadCrawlPaths() {
       new URL('../tests/fixtures/legacy-assets.json', import.meta.url),
       'utf8',
     ).then(JSON.parse),
+    readFile(
+      new URL('../tests/fixtures/crawl-policies.json', import.meta.url),
+      'utf8',
+    ).then(JSON.parse),
   ]);
   const paths = [
     ...routes.routes.map(({ canonicalPath }) => canonicalPath),
+    ...policies.retiredRoutes,
     ...assets.assets.map(({ path }) => path),
   ];
   if (paths.length !== 61 || new Set(paths).size !== 61) {

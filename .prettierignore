@@ -4,7 +4,6 @@ dist/
 node_modules/
 test-results/
 playwright-report/
-design-reference/vite-homepage/
 docs/design/mockups/
 docs/superpowers/
 docs/qa/crawls/

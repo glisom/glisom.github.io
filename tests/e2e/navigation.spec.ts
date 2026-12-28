@@ -1,30 +1,81 @@
+import { address, openConsole } from './console-helpers';
 import { expect, test } from './fixtures';
 
-test('primary authored navigation paths work', async ({ page }) => {
-  await page.goto('/');
-  const article = page
-    .locator('a[href="/2026/02/24/listwithme-returns.html"]')
-    .first();
-  await expect(article).toBeVisible();
-  await article.click();
-  await expect(page).toHaveURL(/\/2026\/02\/24\/listwithme-returns\.html$/);
+const POST = '/2026/02/24/listwithme-returns.html';
 
-  const desktopRail = page.locator(
-    '.identity-rail[aria-label="Site navigation"]',
-  );
-  const mobileNav = page.locator('details.mobile-nav');
-  if (test.info().project.name === 'phone') {
-    await expect(desktopRail).toBeHidden();
-    await expect(mobileNav).toBeVisible();
-    await mobileNav.locator('summary').click();
-    await mobileNav.getByRole('link', { name: 'Blog' }).click();
-  } else {
-    await expect(mobileNav).toBeHidden();
-    await expect(desktopRail).toBeVisible();
-    await desktopRail.getByRole('link', { name: 'Blog' }).click();
-  }
-  await expect(page).toHaveURL(/\/blog\/$/);
+test('the console leads to a post and the site bar leads back', async ({
+  page,
+}) => {
+  await openConsole(page, '/blog/');
+  const rows = page.locator('a.devlog-row');
+  await expect(rows).toHaveCount(23);
+  const first = await rows.first().getAttribute('href');
+
+  // X is the A button: it opens the selected row.
+  await page.keyboard.press('KeyX');
+  await expect(page).toHaveURL(new RegExp(`${first!.replace(/\./g, '\\.')}$`));
+  await expect(page.locator('main[data-grant-boy]')).toHaveCount(0);
+
+  const siteBar = page.locator('header[data-site-bar]');
+  await expect(siteBar).toBeVisible();
+  await siteBar.getByRole('link', { name: 'Blog', exact: true }).click();
+  await expect(page.locator('main.scene.is-ready')).toBeVisible();
+  expect(address(page)).toBe('/blog/');
+  await expect(page.locator('[data-slot] [data-cart="devlog"]')).toHaveCount(1);
+
+  await page.goto(first!);
+  await page.locator('a[data-back-to-console]').click();
+  await expect(page.locator('main.scene.is-ready')).toBeVisible();
+  expect(address(page)).toBe('/');
+  await expect(page.locator('[data-slot] [data-cart]')).toHaveCount(0);
 });
+
+test('the booklet reaches a post without playing', async ({ page }) => {
+  await openConsole(page, '/');
+  await page.locator('details[data-booklet] > summary').click();
+  const link = page.locator(`details[data-booklet] a[href="${POST}"]`);
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/2026\/02\/24\/listwithme-returns\.html$/);
+  await expect(page.locator('h1')).toHaveText(
+    'Bringing ListWithMe Back to Life',
+  );
+});
+
+for (const { path, current } of [
+  { path: POST, current: 'Blog' },
+  { path: '/listwithme/', current: 'Apps' },
+  { path: '/listwithme/support/', current: undefined },
+]) {
+  test(`the site bar on ${path} shows every section and marks ${current ?? 'none'} as current`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const siteBar = page.locator('header[data-site-bar]');
+    const links = siteBar.locator('nav[aria-label="Site"] a');
+
+    await expect(links).toHaveText(['Blog', 'Apps', 'AI skills', 'About']);
+    expect(
+      await links.evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('href')),
+      ),
+    ).toEqual(['/blog/', '/projects/', '/skills/', '/about/']);
+    for (const link of await links.all()) await expect(link).toBeVisible();
+    await expect(siteBar.locator('a[data-back-to-console]')).toBeVisible();
+    await expect(siteBar.locator('a[data-back-to-console]')).toHaveAttribute(
+      'href',
+      '/',
+    );
+
+    expect(
+      await links.evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.getAttribute('aria-current') === 'page')
+          .map((node) => node.textContent?.trim()),
+      ),
+    ).toEqual(current ? [current] : []);
+  });
+}
 
 test('article previous/next and feed destinations resolve', async ({
   page,
@@ -55,28 +106,4 @@ test('ListWithMe utility links resolve to Support and Privacy', async ({
     'href',
     '/listwithme/privacy/',
   );
-});
-
-test('desktop rail marks the current collection', async ({ page }) => {
-  test.skip(test.info().project.name === 'phone');
-  await page.goto('/blog/');
-  await expect(
-    page.locator('.identity-rail').getByRole('link', { name: 'Blog' }),
-  ).toHaveAttribute('aria-current', 'page');
-});
-
-test('phone Browse opens by keyboard and touch', async ({ page }) => {
-  test.skip(test.info().project.name !== 'phone');
-  await page.goto('/');
-  const summary = page.locator('details.mobile-nav > summary');
-  await summary.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('details.mobile-nav')).toHaveAttribute('open', '');
-  await summary.tap();
-  await expect(page.locator('details.mobile-nav')).not.toHaveAttribute(
-    'open',
-    '',
-  );
-  await summary.tap();
-  await expect(page.locator('details.mobile-nav')).toHaveAttribute('open', '');
 });

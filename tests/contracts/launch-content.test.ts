@@ -80,6 +80,7 @@ describe('launch content', () => {
       'wispr-flow',
     ]);
     expect(ids(graph.projects)).toEqual([
+      'math-run',
       'hermes-ios',
       'listwithme',
       'healthql',

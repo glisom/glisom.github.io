@@ -1,0 +1,1751 @@
+/* The desk: a yellow halftone page with a handheld sitting on it. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+}
+
+.gba-body {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+  color: var(--ink);
+  background-color: var(--sun);
+  background-image:
+    radial-gradient(
+      circle at 50% 46%,
+      rgb(255 255 255 / 0.5),
+      rgb(255 255 255 / 0) 58%
+    ),
+    radial-gradient(circle, rgb(27 22 64 / 0.13) 1.3px, transparent 1.7px);
+  background-size:
+    100% 100%,
+    13px 13px;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* :where() keeps this reset at zero specificity so any class can restyle a button. */
+.gba-body :where(button) {
+  font: inherit;
+  color: inherit;
+}
+
+.gba-body :where(a, button, summary) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gba-body :where(a, button, summary):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 50;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.scene {
+  /* As large as fits beside the name, the shelf and the footer in one screen. */
+  --console-w: min(940px, 94vw, max(540px, calc((100dvh - 372px) * 1.54)));
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: clamp(14px, 2.2vw, 28px) clamp(14px, 3vw, 40px) 18px;
+  gap: clamp(8px, 1.6vh, 18px);
+}
+
+/* ----- name and tools --------------------------------------------------- */
+
+.scene-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1180px;
+}
+
+.nameplate h1 {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.nameplate p {
+  max-width: 34ch;
+  margin: 8px 0 0;
+  font-size: clamp(0.86rem, 1.1vw, 1rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.scene-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.scene-tools p {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
+}
+
+.swatch[hidden] {
+  display: none;
+}
+
+.sound-toggle,
+.zoom-step {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  cursor: pointer;
+}
+
+.sound-toggle svg,
+.zoom-step svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Zoom is for a mouse and keyboard: zoomed in, the buttons leave the window. */
+.zoom-tools,
+.hint-zoom,
+.zoom-hint {
+  display: none;
+}
+
+@media (pointer: fine) {
+  .zoom-tools {
+    display: flex;
+    gap: 6px;
+    padding-left: 12px;
+    border-left: 2px solid var(--ink);
+  }
+
+  .hint-zoom {
+    display: inline;
+  }
+}
+
+.zoom-step {
+  background: var(--paper);
+}
+
+.zoom-step[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sound-toggle[aria-pressed='false'] {
+  background: var(--paper);
+}
+
+.sound-toggle[aria-pressed='false'] .sound-waves {
+  display: none;
+}
+
+.sound-toggle[aria-pressed='true'] .sound-cross {
+  display: none;
+}
+
+/* ----- shelf and cartridges --------------------------------------------- */
+
+.shelf {
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.3vw, 20px);
+  width: 100%;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+.bay {
+  --cart-w: clamp(90px, 10.2vw, 140px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+/* The outline that stays behind when a cartridge is in the console. */
+.bay::before {
+  content: '';
+  width: var(--cart-w);
+  height: calc(var(--cart-w) * 0.64);
+  border: 2px dashed rgb(27 22 64 / 0.35);
+  border-radius: 10px;
+  grid-area: 1 / 1;
+}
+
+.bay .cart {
+  grid-area: 1 / 1;
+}
+
+.bay-name {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.72rem, 1vw, 0.86rem);
+  font-weight: 600;
+}
+
+.cart {
+  position: relative;
+  display: block;
+  width: var(--cart-w);
+  height: calc(var(--cart-w) * 0.64);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--cart-w) * 0.05) calc(var(--cart-w) * 0.05)
+    calc(var(--cart-w) * 0.03) calc(var(--cart-w) * 0.03);
+  background: linear-gradient(#615f70, #454352 62%, #383644);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.28),
+    inset 0 -3px 0 rgb(0 0 0 / 0.28),
+    0 2px 0 #24222e,
+    0 10px 16px -6px rgb(27 22 64 / 0.55);
+  /* Sizes inside are in em so one variable scales the whole cartridge. */
+  font-size: calc(var(--cart-w) / 10);
+  rotate: var(--lean, 0deg);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    rotate 0.18s ease,
+    translate 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.bay:nth-child(odd) .cart {
+  --lean: -2.5deg;
+}
+
+.bay:nth-child(even) .cart {
+  --lean: 2deg;
+}
+
+.bay:nth-child(3n) .cart {
+  --lean: -1deg;
+}
+
+.cart:hover,
+.cart:focus-visible {
+  rotate: 0deg;
+  translate: 0 -6px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.28),
+    inset 0 -3px 0 rgb(0 0 0 / 0.28),
+    0 2px 0 #24222e,
+    0 18px 22px -8px rgb(27 22 64 / 0.6);
+}
+
+.cart.is-dragging {
+  z-index: 40;
+  cursor: grabbing;
+  transition: none;
+}
+
+/* Grip ridges along the top edge. */
+.cart::before {
+  content: '';
+  position: absolute;
+  top: 0.22em;
+  left: 50%;
+  width: 3.4em;
+  height: 0.34em;
+  translate: -50% 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.32) 0 0.12em,
+    transparent 0.12em 0.34em
+  );
+}
+
+.cart-label {
+  position: absolute;
+  inset: 0.82em 0.6em 0.6em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75em;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  border-radius: 0.22em;
+  color: var(--label-ink);
+  background: var(--label-base);
+  box-shadow: inset 0 0 0 0.06em rgb(0 0 0 / 0.25);
+  text-align: left;
+}
+
+.cart-title {
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: 0.34em 0.1em 0 0.42em;
+  font-family: var(--font-brand);
+  font-size: 1.06em;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.cart-mark {
+  grid-area: 2 / 1;
+  padding: 0 0 0.6em 0.9em;
+  font-family: var(--font-pixel);
+  font-size: 0.42em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cart-art {
+  display: grid;
+  grid-area: 1 / 2 / 3 / 3;
+  place-items: center;
+  background: var(--label-panel);
+  box-shadow: inset 0.08em 0 0 rgb(0 0 0 / 0.18);
+}
+
+.cart-art svg {
+  width: 2.1em;
+  height: 2.1em;
+}
+
+/*
+ * With a picture, the label is the picture. The title and the mark each sit
+ * on a solid tab in the label's own colour, so they read the same over any
+ * art.
+ */
+.cart-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.cart.has-picture .cart-art {
+  display: none;
+}
+
+.cart.has-picture .cart-title,
+.cart.has-picture .cart-mark {
+  position: absolute;
+  left: 0;
+  background: var(--label-base);
+}
+
+.cart.has-picture .cart-title {
+  top: 0;
+  max-width: 86%;
+  padding: 0.3em 0.55em 0.34em 0.42em;
+  border-radius: 0 0 0.34em;
+  box-shadow: 0.07em 0.07em 0 rgb(0 0 0 / 0.3);
+  font-size: 0.92em;
+}
+
+.cart.has-picture .cart-mark {
+  bottom: 0;
+  padding: 0.7em 1em 0.7em 0.9em;
+  border-radius: 0 0.8em 0 0;
+}
+
+/* ----- console ----------------------------------------------------------- */
+
+.stage {
+  display: grid;
+  align-self: center;
+  width: var(--console-w);
+  padding-top: calc(var(--console-w) * 0.042);
+  perspective: 1600px;
+}
+
+.gba {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 600;
+  container-type: inline-size;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+
+.gba-shell,
+.gba-shell-sp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gba-shell {
+  overflow: visible;
+  filter: drop-shadow(0 1.6cqw 1.4cqw rgb(27 22 64 / 0.45));
+}
+
+.gba-shell-sp {
+  display: none;
+}
+
+.shell-stop-hi {
+  stop-color: var(--shell-hi);
+}
+
+.shell-stop {
+  stop-color: var(--shell);
+}
+
+.shell-stop-lo {
+  stop-color: var(--shell-lo);
+}
+
+.shell-edge {
+  fill: var(--shell-edge);
+}
+
+.shell-body {
+  fill: url('#shell-body');
+  stroke: var(--shell-edge);
+  stroke-width: 3;
+}
+
+.shell-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.38;
+}
+
+/* A darker step down from the shell face to the lens. */
+.shell-recess {
+  fill: none;
+  stroke: var(--shell-lo);
+  stroke-width: 18;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+.shell-recess-lip {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 3;
+}
+
+.shell-lens {
+  fill: url('#shell-lens');
+  stroke: rgb(0 0 0 / 0.5);
+  stroke-width: 4;
+}
+
+.shell-lens-shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.shell-well {
+  fill: rgb(0 0 0 / 0.24);
+}
+
+.shell-speaker {
+  fill: rgb(0 0 0 / 0.42);
+}
+
+/* The slot sits behind the shell so an inserted cartridge only peeks out. */
+.gba-slot {
+  position: absolute;
+  top: -5.93%;
+  left: 38%;
+  width: 24%;
+}
+
+.gba-slot .cart {
+  --cart-w: 24cqw;
+  --lean: 0deg;
+  cursor: pointer;
+}
+
+.gba-slot .cart:hover,
+.gba-slot .cart:focus-visible {
+  translate: 0 -1cqw;
+}
+
+.gba.is-armed .gba-shell {
+  filter: drop-shadow(0 1.6cqw 1.4cqw rgb(27 22 64 / 0.45))
+    drop-shadow(0 -0.6cqw 1.2cqw rgb(255 255 255 / 0.9));
+}
+
+/*
+ * A shoulder button sits behind the body, so only the part past the outline
+ * shows. Its shape is clipped to that part, which keeps a click on the face
+ * from reaching the hidden half.
+ */
+.gba-shoulder {
+  position: absolute;
+  top: 8.333%;
+  left: 4%;
+  width: 21%;
+  height: 20%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: none;
+  touch-action: none;
+  transition: translate 0.06s;
+}
+
+.gba-shoulder[data-btn='r'] {
+  left: 75%;
+}
+
+.gba-shoulder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.shoulder-cap {
+  fill: var(--btn);
+  stroke: var(--btn-edge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: fill;
+}
+
+.gba-shoulder text {
+  fill: var(--btn-ink);
+  font-family: var(--font-brand);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 900;
+  dominant-baseline: central;
+  text-anchor: middle;
+  opacity: 0.75;
+}
+
+/* Pressed, it sinks behind the body. */
+.gba-shoulder.is-down {
+  translate: 0.3cqw 0.6cqw;
+}
+
+.gba-shoulder[data-btn='r'].is-down {
+  translate: -0.3cqw 0.6cqw;
+}
+
+/* The lens is drawn in the shell; this box only places what sits on it. */
+.gba-lens {
+  position: absolute;
+  top: 15%;
+  left: 24%;
+  width: 52%;
+  height: 72.833%;
+}
+
+.gba-screen {
+  position: absolute;
+  top: 10.526%;
+  left: 7.692%;
+  width: 84.616%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 0.5cqw;
+  background: #23262b;
+  box-shadow: 0 0 0 0.35cqw #08070c;
+}
+
+/* Shown in place of the games when scripts are off. */
+.gba-screen-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  margin: 0;
+  padding: 0 9%;
+  place-items: center;
+  color: #e9e6ff;
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2.3cqw, 21px);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Focus lands here after a cartridge goes in from the keyboard. */
+.gba-screen:focus-visible {
+  outline: min(0.4cqw, 4px) solid var(--sun);
+  outline-offset: min(0.5cqw, 5px);
+}
+
+.gba-glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    rgb(255 255 255 / 0.16) 0%,
+    rgb(255 255 255 / 0.05) calc(var(--glare, 50%) - 22%),
+    rgb(255 255 255 / 0) calc(var(--glare, 50%) - 21%)
+  );
+  clip-path: url('#lens-clip');
+  pointer-events: none;
+}
+
+.gba-wordmark {
+  position: absolute;
+  right: 0;
+  bottom: 7.6%;
+  left: 0;
+  margin: 0;
+  color: #c9c6dc;
+  font-family: var(--font-brand);
+  font-size: 3cqw;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.gba-wordmark span {
+  margin-left: 0.25em;
+  color: #8f8aae;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+/* Only the folding model carries a suffix. */
+.gba-wordmark b {
+  display: none;
+}
+
+.gba-led {
+  position: absolute;
+  top: 20.5%;
+  left: 79.7%;
+  width: 1cqw;
+  height: 1cqw;
+  border-radius: 50%;
+  background: #7dff8f;
+  box-shadow: 0 0 1cqw 0.2cqw rgb(125 255 143 / 0.8);
+}
+
+.gba.is-off .gba-led {
+  background: #4d4a66;
+  box-shadow: inset 0 0.15cqw 0 rgb(0 0 0 / 0.4);
+}
+
+.gba-print {
+  position: absolute;
+  margin: 0;
+  color: var(--print);
+  font-family: var(--font-body);
+  font-size: 1.15cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.gba-print--power {
+  top: 20.37%;
+  left: 81.8%;
+}
+
+/* Start and Select are named in a pressed-in oval to the left of each. */
+.gba-print--start,
+.gba-print--select {
+  padding: 0.5cqw 1cqw;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.14);
+  box-shadow: inset 0 0.15cqw 0.2cqw rgb(0 0 0 / 0.22);
+  font-size: 1.05cqw;
+  font-style: italic;
+}
+
+.gba-print--start {
+  top: 62.75%;
+  right: 81.6%;
+}
+
+.gba-print--select {
+  top: 72.25%;
+  right: 81.8%;
+}
+
+.gba-dpad {
+  position: absolute;
+  top: 30.333%;
+  left: 8%;
+  width: 13%;
+  aspect-ratio: 1;
+  transition: transform 0.06s;
+}
+
+.gba-dpad::before,
+.gba-dpad::after {
+  content: '';
+  position: absolute;
+  border-radius: 1cqw;
+  background: linear-gradient(var(--btn), var(--btn-lo));
+  box-shadow:
+    0 0.5cqw 0 var(--btn-edge),
+    0 0.9cqw 0.8cqw rgb(0 0 0 / 0.35);
+}
+
+.gba-dpad::before {
+  inset: 33% 0;
+}
+
+.gba-dpad::after {
+  inset: 0 33%;
+}
+
+.gba-dpad i {
+  position: absolute;
+  inset: 33%;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--btn-lo) 35%, var(--btn) 70%);
+}
+
+.gba-dpad button {
+  position: absolute;
+  z-index: 2;
+  width: 34%;
+  height: 34%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.gba-dpad button::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  background: var(--btn-ink);
+  opacity: 0.45;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.gba-dpad [data-btn='up'] {
+  top: 0;
+  left: 33%;
+}
+
+.gba-dpad [data-btn='down'] {
+  bottom: 0;
+  left: 33%;
+}
+
+.gba-dpad [data-btn='down']::after {
+  rotate: 180deg;
+}
+
+.gba-dpad [data-btn='left'] {
+  top: 33%;
+  left: 0;
+}
+
+.gba-dpad [data-btn='left']::after {
+  rotate: -90deg;
+}
+
+.gba-dpad [data-btn='right'] {
+  top: 33%;
+  right: 0;
+}
+
+.gba-dpad [data-btn='right']::after {
+  rotate: 90deg;
+}
+
+.gba-dpad[data-lean='up'] {
+  transform: perspective(40cqw) rotateX(14deg);
+}
+
+.gba-dpad[data-lean='down'] {
+  transform: perspective(40cqw) rotateX(-14deg);
+}
+
+.gba-dpad[data-lean='left'] {
+  transform: perspective(40cqw) rotateY(-14deg);
+}
+
+.gba-dpad[data-lean='right'] {
+  transform: perspective(40cqw) rotateY(14deg);
+}
+
+.gba-face {
+  position: absolute;
+  width: 6.6%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--btn-hi),
+    var(--btn) 55%,
+    var(--btn-lo)
+  );
+  box-shadow:
+    0 0.55cqw 0 var(--btn-edge),
+    0 1cqw 0.9cqw rgb(0 0 0 / 0.35);
+  color: var(--btn-ink);
+  font-family: var(--font-brand);
+  font-size: 2cqw;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    translate 0.05s,
+    box-shadow 0.05s;
+}
+
+.gba-face--a {
+  top: 34.667%;
+  left: 86.3%;
+}
+
+.gba-face--b {
+  top: 40%;
+  left: 78.1%;
+}
+
+.gba-face.is-down,
+.gba-pill.is-down {
+  translate: 0 0.45cqw;
+  box-shadow:
+    0 0.1cqw 0 var(--btn-edge),
+    0 0.3cqw 0.4cqw rgb(0 0 0 / 0.35);
+}
+
+.gba-pill {
+  position: absolute;
+  width: 2.6%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(var(--btn), var(--btn-lo));
+  box-shadow:
+    0 0.4cqw 0 var(--btn-edge),
+    0 0.7cqw 0.6cqw rgb(0 0 0 / 0.3);
+  cursor: pointer;
+  touch-action: none;
+  transition: translate 0.05s;
+}
+
+.gba-pill--start {
+  top: 62.333%;
+  left: 19%;
+}
+
+.gba-pill--select {
+  top: 71.833%;
+  left: 18.8%;
+}
+
+.gba-power {
+  position: absolute;
+  top: 89.9%;
+  left: 46.4%;
+  width: 7.2%;
+  height: 3.2%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.32);
+  box-shadow: inset 0 0.25cqw 0.3cqw rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+
+.gba-power::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  left: 52%;
+  width: 44%;
+  border-radius: 999px;
+  background: linear-gradient(var(--btn), var(--btn-lo));
+  transition: left 0.12s;
+}
+
+.gba-power[aria-pressed='false']::after {
+  left: 4%;
+}
+
+/*
+ * The shell can be any colour, so the one control on it that takes keyboard
+ * focus gets a two-tone ring: cream inside the ink one. One always shows.
+ */
+.gba-power:focus-visible {
+  box-shadow:
+    inset 0 0.25cqw 0.3cqw rgb(0 0 0 / 0.4),
+    0 0 0 3px var(--paper);
+}
+
+/* ----- shell colours ----------------------------------------------------- */
+
+.scene,
+.scene[data-shell='indigo'] {
+  --shell: #5d52b5;
+  --shell-hi: #8d83e0;
+  --shell-lo: #3f3689;
+  --shell-edge: #2a2362;
+  --btn: #cfcbe6;
+  --btn-hi: #f1eefc;
+  --btn-lo: #a9a4cb;
+  --btn-edge: #7d78a3;
+  --btn-ink: #3f3689;
+  --print: #d8d3f5;
+}
+
+.scene[data-shell='glacier'] {
+  --shell: #44aec4;
+  --shell-hi: #8fe3ef;
+  --shell-lo: #27798d;
+  --shell-edge: #165566;
+  --btn: #d3ecf1;
+  --btn-hi: #f4fcfd;
+  --btn-lo: #a3cdd6;
+  --btn-edge: #6f9fa9;
+  --btn-ink: #165566;
+  --print: #dff6fa;
+}
+
+.scene[data-shell='fuchsia'] {
+  --shell: #e0468f;
+  --shell-hi: #ff8ec0;
+  --shell-lo: #a7256a;
+  --shell-edge: #771447;
+  --btn: #f6d3e3;
+  --btn-hi: #fff2f8;
+  --btn-lo: #dba6c0;
+  --btn-edge: #a8718c;
+  --btn-ink: #771447;
+  --print: #ffe1ee;
+}
+
+.scene[data-shell='arctic'] {
+  --shell: #eceef4;
+  --shell-hi: #ffffff;
+  --shell-lo: #bcc1cf;
+  --shell-edge: #8d93a5;
+  --btn: #aab0c4;
+  --btn-hi: #d5d9e6;
+  --btn-lo: #868da6;
+  --btn-edge: #5f667f;
+  --btn-ink: #2c3147;
+  --print: #6f7690;
+}
+
+.scene[data-shell='onyx'] {
+  --shell: #2f3138;
+  --shell-hi: #555866;
+  --shell-lo: #18191d;
+  --shell-edge: #0a0a0c;
+  --btn: #5c5f6c;
+  --btn-hi: #8a8d9c;
+  --btn-lo: #3e404a;
+  --btn-edge: #1f2026;
+  --btn-ink: #d7d9e2;
+  --print: #9a9dab;
+}
+
+.scene[data-shell='gold'] {
+  --shell: #e3b23a;
+  --shell-hi: #fff0a8;
+  --shell-lo: #a77811;
+  --shell-edge: #6f4d04;
+  --btn: #fff3c9;
+  --btn-hi: #ffffff;
+  --btn-lo: #e2c877;
+  --btn-edge: #a8893a;
+  --btn-ink: #6f4d04;
+  --print: #fff6d6;
+}
+
+.scene.is-cheating .gba {
+  animation: cheat 0.5s ease-in-out 5;
+}
+
+@keyframes cheat {
+  50% {
+    filter: hue-rotate(45deg) brightness(1.25);
+  }
+}
+
+/* ----- foot: hint and booklet ------------------------------------------- */
+
+.scene-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1180px;
+}
+
+.scene-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.scene-hint kbd,
+.zoom-hint kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: var(--paper);
+  font-family: var(--font-pixel);
+  font-size: 0.82em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.scene-hint .hint-touch {
+  display: none;
+}
+
+.booklet > summary {
+  display: block;
+  padding: 10px 14px 10px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  /* Two staples down the spine. */
+  background:
+    linear-gradient(var(--ink), var(--ink)) 8px 28% / 2px 9px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 8px 72% / 2px 9px no-repeat,
+    var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.1;
+  rotate: -2deg;
+  cursor: pointer;
+  list-style: none;
+  transition: rotate 0.15s;
+}
+
+.booklet > summary::-webkit-details-marker {
+  display: none;
+}
+
+.booklet > summary:hover {
+  rotate: 0deg;
+}
+
+.booklet > summary small {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.booklet[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  padding: clamp(64px, 9vh, 84px) clamp(10px, 3vw, 32px) clamp(16px, 3vw, 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(27 22 64 / 0.62);
+  text-align: left;
+}
+
+.booklet[open] > summary {
+  position: fixed;
+  top: 16px;
+  right: clamp(14px, 3vw, 40px);
+  z-index: 2;
+  rotate: 0deg;
+}
+
+.booklet[open] > summary .when-closed,
+.booklet:not([open]) > summary .when-open {
+  display: none;
+}
+
+/* The page behind must not scroll under the open booklet. */
+.has-booklet,
+.has-booklet body {
+  overflow: hidden;
+}
+
+.booklet-pages {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 44px) clamp(20px, 4vw, 48px);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--ink);
+  line-height: 1.6;
+}
+
+.booklet-pages h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-brand);
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.booklet-pages h3 {
+  margin: 2.2em 0 0.5em;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.booklet-pages h4 {
+  margin: 1.4em 0 0.3em;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.booklet-pages p,
+.booklet-pages li {
+  max-width: 62ch;
+}
+
+.booklet-pages ul {
+  padding-left: 1.1em;
+}
+
+.booklet-pages li {
+  margin: 0.35em 0;
+}
+
+.booklet-pages a {
+  color: var(--indigo);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.booklet-pages time,
+.booklet-pages small {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.booklet-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 18px;
+  margin: 0;
+}
+
+.booklet-keys dt {
+  font-weight: 700;
+}
+
+.booklet-keys dd {
+  margin: 0;
+}
+
+/* ----- zoom: the camera moves in on the console -------------------------- */
+
+/*
+ * Everything on the console is sized from --console-w, so zooming only has to
+ * change that one length and say where the stage sits. Each step fits one
+ * part of the console to the window: all of it, then the lens, then the
+ * screen alone. --focus-top and --focus-h are that part's top edge and height
+ * as fractions of the console's width, measured from the top of the stage.
+ */
+.scene[data-zoom] {
+  --area-top: 68px;
+  --area-bottom: 12px;
+  --area-h: calc(100dvh - var(--area-top) - var(--area-bottom));
+  position: relative;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: 10px;
+  overflow: clip;
+}
+
+.scene[data-zoom='1'] {
+  --focus-top: 0;
+  --focus-h: 0.642;
+  --console-w: min(100vw - 32px, var(--area-h) / 0.642);
+}
+
+/* The tools sit over the top of the lens here, clear of the screen. */
+.scene[data-zoom='2'] {
+  --area-top: 12px;
+  --focus-top: 0.132;
+  --focus-h: 0.437;
+  --console-w: min((100vw - 32px) / 0.52, var(--area-h) / 0.437);
+}
+
+.scene[data-zoom='3'] {
+  --focus-top: 0.178;
+  --focus-h: 0.29333;
+  --console-w: min((100vw - 32px) / 0.44, var(--area-h) / 0.29333);
+}
+
+/* In a short window the lens moves down so the tools stay off the screen. */
+@media (max-height: 600px) {
+  .scene[data-zoom='2'] {
+    --area-top: 40px;
+  }
+}
+
+.scene[data-zoom] .stage {
+  position: absolute;
+  top: calc(
+    var(--area-top) + (var(--area-h) - var(--console-w) * var(--focus-h)) / 2 -
+      var(--console-w) * var(--focus-top)
+  );
+  left: 50%;
+  translate: -50% 0;
+}
+
+.scene[data-zoom='1'] .stage {
+  perspective: calc(var(--console-w) * 2);
+}
+
+.scene[data-zoom] .shelf,
+.scene[data-zoom] .scene-foot,
+.scene[data-zoom] .nameplate p {
+  display: none;
+}
+
+/* The header floats over the console and only its own controls take clicks. */
+.scene[data-zoom] .scene-top {
+  position: relative;
+  z-index: 3;
+  max-width: none;
+  pointer-events: none;
+}
+
+.scene[data-zoom] .nameplate,
+.scene[data-zoom] .scene-tools {
+  pointer-events: auto;
+}
+
+.scene[data-zoom] .scene-tools {
+  margin-left: auto;
+}
+
+/* Close up there is no room for the name: it stays for screen readers. */
+.scene[data-zoom='2'] .nameplate,
+.scene[data-zoom='3'] .nameplate {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Close up the buttons are out of view, so the keys are named beside the tools. */
+@media (min-width: 820px) {
+  .scene[data-zoom='2'] .zoom-hint,
+  .scene[data-zoom='3'] .zoom-hint {
+    display: block;
+    margin: 0;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+}
+
+/* Close up the console holds still, and what has left the window is put away. */
+.scene[data-zoom='2'] .gba,
+.scene[data-zoom='3'] .gba {
+  transform: none;
+}
+
+.scene[data-zoom='2'] .gba-shell,
+.scene[data-zoom='3'] .gba-shell {
+  filter: none;
+}
+
+.scene[data-zoom='2'] .gba-slot,
+.scene[data-zoom='3'] .gba-slot,
+.scene[data-zoom='2'] .gba-power,
+.scene[data-zoom='3'] .gba-power {
+  visibility: hidden;
+}
+
+/* While it moves between sizes the console may pass outside the page. */
+.scene.is-zooming {
+  overflow: clip;
+}
+
+/* ----- phones: the console folds into a clamshell ------------------------ */
+
+/*
+ * The Grant Boy Advance XP. Measured in hundredths of its width it is 158
+ * tall: a lid of 75, a base of 75 and 8 of hinge showing between them, so the
+ * two halves would close flat on each other. Tops and heights below are
+ * percentages of that 158.
+ */
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .scene {
+    --console-w: min(94vw, 430px);
+    grid-template-rows: auto auto auto auto;
+    padding-inline: 10px;
+  }
+
+  /* Name and tools share one row; a sixth swatch wraps the tools under it. */
+  .scene-top {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nameplate h1 {
+    font-size: min(1.9rem, 6.6vw);
+    white-space: nowrap;
+  }
+
+  .scene-tools {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .swatches {
+    gap: 4px;
+  }
+
+  .nameplate p,
+  .scene-tools p,
+  .zoom-tools,
+  .hint-zoom {
+    display: none;
+  }
+
+  .shelf {
+    order: 3;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 20px 12px 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .shelf::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bay {
+    --cart-w: 118px;
+    flex: none;
+    scroll-snap-align: center;
+  }
+
+  .cart {
+    /* A finger on the shelf scrolls it; tapping still loads the game. */
+    touch-action: pan-x;
+  }
+
+  .stage {
+    order: 2;
+    padding-top: 0;
+    padding-bottom: calc(var(--console-w) * 0.13);
+  }
+
+  .scene-foot {
+    order: 4;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .scene-hint .hint-keys {
+    display: none;
+  }
+
+  .scene-hint .hint-touch {
+    display: inline;
+  }
+
+  .booklet > summary {
+    rotate: 0deg;
+  }
+
+  .gba {
+    aspect-ratio: 100 / 158;
+    transform: none;
+  }
+
+  .gba-shell,
+  .gba-shoulder,
+  .gba-print--power {
+    display: none;
+  }
+
+  .gba-shell-sp {
+    display: block;
+    filter: drop-shadow(0 3cqw 3cqw rgb(27 22 64 / 0.45));
+  }
+
+  .sp-lid,
+  .sp-base,
+  .sp-hinge {
+    position: absolute;
+    right: 0;
+    left: 0;
+    background: linear-gradient(
+      var(--shell-hi),
+      var(--shell) 30%,
+      var(--shell-lo)
+    );
+    box-shadow:
+      inset 0 0.6cqw 0 rgb(255 255 255 / 0.35),
+      inset 0 0 0 0.5cqw var(--shell-edge);
+  }
+
+  .sp-lid {
+    top: 0;
+    height: 47.468%;
+    border-radius: 7cqw 7cqw 3cqw 3cqw;
+  }
+
+  /* The base is the lid upside down. */
+  .sp-base {
+    top: 52.532%;
+    bottom: 0;
+    border-radius: 3cqw 3cqw 7cqw 7cqw;
+  }
+
+  /*
+   * A barrel a tenth of the width thick, lit along its top, sitting over the
+   * edge of each half. The two seams part the lid's knuckle from the base's.
+   */
+  .sp-hinge {
+    top: 46.835%;
+    right: 4%;
+    left: 4%;
+    height: 6.329%;
+    border-radius: 2.4cqw;
+    background:
+      linear-gradient(
+        90deg,
+        transparent calc(11% - 0.3cqw),
+        var(--shell-edge) calc(11% - 0.3cqw) calc(11% + 0.3cqw),
+        transparent calc(11% + 0.3cqw) calc(89% - 0.3cqw),
+        var(--shell-edge) calc(89% - 0.3cqw) calc(89% + 0.3cqw),
+        transparent calc(89% + 0.3cqw)
+      ),
+      linear-gradient(
+        transparent 17%,
+        rgb(255 255 255 / 0.3) 23% 29%,
+        transparent 37%
+      ),
+      linear-gradient(
+        var(--shell-lo),
+        var(--shell-hi) 24%,
+        var(--shell) 50%,
+        var(--shell-lo) 78%,
+        var(--shell-edge) 130%
+      );
+    box-shadow:
+      inset 0 0 0 0.5cqw var(--shell-edge),
+      0 0.8cqw 1cqw rgb(0 0 0 / 0.28);
+  }
+
+  /* The speaker, between the buttons and Start. */
+  .sp-base::after {
+    content: '';
+    position: absolute;
+    top: 55.4%;
+    left: 41%;
+    width: 18%;
+    height: 14.4%;
+    background: radial-gradient(
+        circle,
+        rgb(0 0 0 / 0.38) 0 0.55cqw,
+        transparent 0.65cqw
+      )
+      0 0 / 3.6cqw 3.6cqw;
+  }
+
+  .gba-slot {
+    top: 91.39%;
+    left: 30%;
+    width: 40%;
+  }
+
+  .gba-slot .cart {
+    --cart-w: 40cqw;
+  }
+
+  .gba-slot .cart:hover,
+  .gba-slot .cart:focus-visible {
+    translate: 0 2cqw;
+  }
+
+  /* The slot is underneath here, so the title moves to the end that shows. */
+  .gba-slot .cart {
+    border-radius: 1.2cqw 1.2cqw 2cqw 2cqw;
+  }
+
+  .gba-slot .cart::before {
+    top: auto;
+    bottom: 0.22em;
+  }
+
+  .gba-slot .cart-label {
+    inset: 0.6em 0.6em 0.82em;
+  }
+
+  .gba-slot .cart-title {
+    grid-area: 2 / 1;
+    padding: 0 0.1em 0.36em 0.42em;
+  }
+
+  .gba-slot .cart-mark {
+    grid-area: 1 / 1;
+    padding: 0.8em 0 0 0.9em;
+  }
+
+  .gba-slot .cart.has-picture .cart-title {
+    top: auto;
+    bottom: 0;
+    padding: 0.34em 0.55em 0.3em 0.42em;
+    border-radius: 0 0.34em 0 0;
+  }
+
+  .gba-slot .cart.has-picture .cart-mark {
+    top: 0;
+    bottom: auto;
+    padding: 0.7em 1em 0.7em 0.9em;
+    border-radius: 0 0 0.8em;
+  }
+
+  /* The shell drawing is hidden here, so the lens paints itself. */
+  .gba-lens {
+    top: 1.782%;
+    left: 3.5%;
+    width: 93%;
+    height: 43.747%;
+    border-radius: 5cqw 5cqw 2.5cqw 2.5cqw;
+    background: linear-gradient(160deg, #2b2836, #15131e 55%, #0d0c13);
+    box-shadow:
+      inset 0 0.25cqw 0 rgb(255 255 255 / 0.2),
+      inset 0 0 0 0.3cqw rgb(0 0 0 / 0.5),
+      0 0.3cqw 0 rgb(255 255 255 / 0.22);
+  }
+
+  .gba-glare {
+    border-radius: inherit;
+    clip-path: none;
+  }
+
+  .gba-screen {
+    top: 4.6%;
+    left: 4%;
+    width: 92%;
+  }
+
+  .gba-wordmark {
+    bottom: 3.6%;
+    font-size: 4.2cqw;
+  }
+
+  .gba-wordmark b {
+    display: inline;
+    margin-left: 0.32em;
+    color: #f4f1ff;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+
+  .gba-led {
+    top: 55.3%;
+    left: 9%;
+    width: 2cqw;
+    height: 2cqw;
+  }
+
+  .gba-dpad {
+    top: 59.494%;
+    left: 7%;
+    width: 31%;
+  }
+
+  .gba-dpad::before,
+  .gba-dpad::after {
+    border-radius: 2cqw;
+    box-shadow:
+      0 1cqw 0 var(--btn-edge),
+      0 1.8cqw 1.6cqw rgb(0 0 0 / 0.35);
+  }
+
+  .gba-dpad[data-lean] {
+    transform: none;
+  }
+
+  .gba-face {
+    width: 17%;
+    font-size: 5cqw;
+    box-shadow:
+      0 1cqw 0 var(--btn-edge),
+      0 1.8cqw 1.6cqw rgb(0 0 0 / 0.35);
+  }
+
+  .gba-face--a {
+    top: 59.494%;
+    left: 76%;
+  }
+
+  .gba-face--b {
+    top: 65.19%;
+    left: 56%;
+  }
+
+  .gba-pill {
+    top: 90.886%;
+    width: 12%;
+    height: 2.532%;
+    aspect-ratio: auto;
+  }
+
+  .gba-pill--select {
+    left: 35.5%;
+  }
+
+  .gba-pill--start {
+    left: 52.5%;
+  }
+
+  .gba-print--start,
+  .gba-print--select {
+    top: 88.4%;
+    right: auto;
+    width: 12%;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-style: normal;
+    font-size: 2.3cqw;
+    text-align: center;
+  }
+
+  .gba-print--select {
+    left: 35.5%;
+  }
+
+  .gba-print--start {
+    left: 52.5%;
+  }
+
+  /* The hinge is a barrel now, so the switch and its light sit under it. */
+  .gba-power {
+    top: 54.8%;
+    left: 78%;
+    width: 14%;
+    height: 2.15%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gba-body *,
+  .gba-body *::before,
+  .gba-body *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

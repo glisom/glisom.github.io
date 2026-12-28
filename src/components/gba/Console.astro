@@ -1,0 +1,214 @@
+---
+/*
+ * The handheld. Everything is laid out in one 1000 by 600 space: the shell
+ * drawing uses those units directly and the buttons use the same numbers as
+ * percentages, so they stay registered to the artwork at any size. On phones
+ * the stylesheet swaps the drawing for a clamshell.
+ */
+
+/*
+ * The outline, clockwise from the top centre: a raised middle, a ramp down to
+ * each shoulder, a round corner, and sides that are widest at mid-height. The
+ * bottom is the top flipped upside down, point for point.
+ */
+const BODY =
+  'M 500 40 C 570 40, 640 40, 710 40 C 732 40, 742 44, 754 50 C 774 60, 804 72, 839 84 C 860 91, 890 94, 918 101 C 932 105, 940 122, 942.5 150 C 945 190, 964 245, 964 305.3 C 964 365.6, 945 420.6, 942.5 460.6 C 940 488.6, 932 505.6, 918 509.6 C 890 516.6, 860 519.6, 839 526.6 C 804 538.6, 774 550.6, 754 560.6 C 742 566.6, 732 570.6, 710 570.6 C 640 570.6, 570 570.6, 500 570.6 C 430 570.6, 360 570.6, 290 570.6 C 268 570.6, 258 566.6, 246 560.6 C 226 550.6, 196 538.6, 161 526.6 C 140 519.6, 110 516.6, 82 509.6 C 68 505.6, 60 488.6, 57.5 460.6 C 55 420.6, 36 365.6, 36 305.3 C 36 245, 55 190, 57.5 150 C 60 122, 68 105, 82 101 C 110 94, 140 91, 161 84 C 196 72, 226 60, 246 50 C 258 44, 268 40, 290 40 C 360 40, 430 40, 500 40 Z';
+/* The dark window around the screen: near-straight sides, curved bottom edge. */
+const LENS =
+  'M 274 90 H 726 C 742 90, 752 100, 752.5 116 L 760 462 C 761 492, 746 508, 714 513 C 646 524, 562 527, 500 527 C 438 527, 354 524, 286 513 C 254 508, 239 492, 240 462 L 247.5 116 C 248 100, 258 90, 274 90 Z';
+/*
+ * The left shoulder button. It sits behind the body, above the ramp and round
+ * the top corner, so its lower edge is never seen.
+ */
+const SHOULDER =
+  'M 232 112 L 219 71 C 215 64, 208 62, 200 62 L 114 65 C 86 66, 62 80, 57 108 C 55 122, 55 138, 56 154 L 124 154 Z';
+const MIRROR = 'matrix(-1 0 0 1 1000 0)';
+const speaker = [0, 1, 2, 3, 4, 5];
+---
+
+<div class="gba" data-gba>
+  <div class="gba-slot" data-slot><slot /></div>
+
+  <!-- Drawn before the shell, so only the part past its edge shows. -->
+  <button
+    class="gba-shoulder"
+    type="button"
+    tabindex="-1"
+    data-btn="l"
+    aria-label="L button"
+  >
+    <svg viewBox="40 50 210 120" aria-hidden="true">
+      <g clip-path="url(#shell-outside)">
+        <path class="shoulder-cap" d={SHOULDER}></path>
+      </g>
+      <text x="150" y="76.5">L</text>
+    </svg>
+  </button>
+  <button
+    class="gba-shoulder"
+    type="button"
+    tabindex="-1"
+    data-btn="r"
+    aria-label="R button"
+  >
+    <svg viewBox="750 50 210 120" aria-hidden="true">
+      <g clip-path="url(#shell-outside)">
+        <path class="shoulder-cap" d={SHOULDER} transform={MIRROR}></path>
+      </g>
+      <text x="850" y="76.5">R</text>
+    </svg>
+  </button>
+
+  <svg class="gba-shell" viewBox="0 0 1000 600" aria-hidden="true">
+    <defs>
+      <linearGradient id="shell-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="shell-stop-hi"></stop>
+        <stop offset="0.16" class="shell-stop"></stop>
+        <stop offset="1" class="shell-stop-lo"></stop>
+      </linearGradient>
+      <radialGradient id="shell-grip" cx="0.5" cy="0.45" r="0.6">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.2"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="shell-lens" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2b2836"></stop>
+        <stop offset="0.55" stop-color="#15131e"></stop>
+        <stop offset="1" stop-color="#0d0c13"></stop>
+      </linearGradient>
+      <clipPath id="shell-clip"><path d={BODY}></path></clipPath>
+      <!-- Everything but the body, so a shoulder only takes clicks where it shows. -->
+      <clipPath id="shell-outside">
+        <path clip-rule="evenodd" d={`M 0 0 H 1000 V 600 H 0 Z ${BODY}`}></path>
+      </clipPath>
+      <!-- The lens outline in 0 to 1 units, for clipping the glare to it. -->
+      <clipPath id="lens-clip" clipPathUnits="objectBoundingBox">
+        <path
+          d={LENS}
+          transform="scale(0.0019231 0.0022883) translate(-240 -90)"></path>
+      </clipPath>
+    </defs>
+    <path class="shell-edge" d={BODY} transform="translate(0 12)"></path>
+    <path class="shell-body" d={BODY}></path>
+    <g clip-path="url(#shell-clip)">
+      <ellipse cx="130" cy="290" rx="150" ry="210" fill="url(#shell-grip)"
+      ></ellipse>
+      <ellipse cx="870" cy="290" rx="150" ry="210" fill="url(#shell-grip)"
+      ></ellipse>
+    </g>
+    <path class="shell-shine" d="M 296 51 H 704"></path>
+    <path class="shell-recess" d={LENS}></path>
+    <path class="shell-recess-lip" d={LENS} transform="translate(0 3)"></path>
+    <path class="shell-lens" d={LENS}></path>
+    <path class="shell-lens-shine" d="M 278 94 H 722"></path>
+    <!-- Cut-outs the controls sit in: a cross, and a ring for each button. -->
+    <rect class="shell-well" x="72" y="218" width="146" height="58" rx="12"
+    ></rect>
+    <rect class="shell-well" x="116" y="174" width="58" height="146" rx="12"
+    ></rect>
+    <circle class="shell-well" cx="896" cy="241" r="39"></circle>
+    <circle class="shell-well" cx="814" cy="273" r="39"></circle>
+    <circle class="shell-well" cx="203" cy="387" r="17"></circle>
+    <circle class="shell-well" cx="201" cy="444" r="17"></circle>
+    <g class="shell-speaker" transform="rotate(-10 838 418)">
+      {
+        speaker.map((index) => (
+          <rect
+            x={791 - (index - 2.5) * 3}
+            y={369 + index * 18}
+            width="94"
+            height="8"
+            rx="4"
+          />
+        ))
+      }
+    </g>
+  </svg>
+
+  <div class="gba-shell-sp" aria-hidden="true">
+    <div class="sp-lid"></div>
+    <div class="sp-base"></div>
+    <div class="sp-hinge"></div>
+  </div>
+
+  <div class="gba-lens">
+    <div
+      class="gba-screen"
+      data-screen
+      role="group"
+      aria-label="Grant Boy screen"
+      tabindex="-1"
+    >
+      <div class="lcd" data-lcd data-state="on">
+        <canvas
+          class="lcd-canvas"
+          data-canvas
+          width="240"
+          height="160"
+          aria-hidden="true"></canvas>
+        <div class="lcd-ui" data-ui></div>
+        <div class="lcd-boot" data-boot-layer aria-hidden="true" hidden></div>
+      </div>
+      <div class="lcd-grid" aria-hidden="true"></div>
+      <noscript>
+        <p class="gba-screen-note">
+          The games need JavaScript, and it is off. Open the Instruction booklet
+          for everything on this site.
+        </p>
+      </noscript>
+    </div>
+    <div class="gba-glare" aria-hidden="true"></div>
+    <p class="gba-wordmark" aria-hidden="true">
+      Grant Boy<span>Advance</span><b>XP</b>
+    </p>
+  </div>
+
+  <span class="gba-led" aria-hidden="true"></span>
+  <p class="gba-print gba-print--power" aria-hidden="true">Power</p>
+  <p class="gba-print gba-print--start" aria-hidden="true">Start</p>
+  <p class="gba-print gba-print--select" aria-hidden="true">Select</p>
+
+  <div class="gba-dpad" data-dpad>
+    <i></i>
+    <button type="button" tabindex="-1" data-btn="up" aria-label="Up"></button>
+    <button type="button" tabindex="-1" data-btn="down" aria-label="Down"
+    ></button>
+    <button type="button" tabindex="-1" data-btn="left" aria-label="Left"
+    ></button>
+    <button type="button" tabindex="-1" data-btn="right" aria-label="Right"
+    ></button>
+  </div>
+
+  <button
+    class="gba-face gba-face--a"
+    type="button"
+    tabindex="-1"
+    data-btn="a"
+    aria-label="A button">A</button
+  >
+  <button
+    class="gba-face gba-face--b"
+    type="button"
+    tabindex="-1"
+    data-btn="b"
+    aria-label="B button">B</button
+  >
+  <button
+    class="gba-pill gba-pill--start"
+    type="button"
+    tabindex="-1"
+    data-btn="start"
+    aria-label="Start"></button>
+  <button
+    class="gba-pill gba-pill--select"
+    type="button"
+    tabindex="-1"
+    data-btn="select"
+    aria-label="Select"></button>
+
+  <button
+    class="gba-power"
+    type="button"
+    data-power
+    aria-pressed="true"
+    aria-label="Power"></button>
+</div>

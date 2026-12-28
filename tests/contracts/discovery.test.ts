@@ -159,8 +159,8 @@ describe('canonical discovery helpers', () => {
 });
 
 describe('built document metadata', () => {
-  it('emits the complete unique metadata contract on all 34 HTML pages', async () => {
-    expect(documents).toHaveLength(34);
+  it('emits the complete unique metadata contract on all 32 HTML pages', async () => {
+    expect(documents).toHaveLength(32);
 
     const titles: string[] = [];
     const descriptions: string[] = [];
@@ -249,8 +249,8 @@ describe('built document metadata', () => {
       );
     }
 
-    expect(new Set(titles).size).toBe(34);
-    expect(new Set(descriptions).size).toBe(34);
+    expect(new Set(titles).size).toBe(32);
+    expect(new Set(descriptions).size).toBe(32);
     expect(fallbackImages.size).toBe(1);
   });
 
@@ -298,7 +298,7 @@ describe('built document metadata', () => {
     expect(articleGraphs).toBe(23);
   });
 
-  it('marks only the designed 404 noindex', () => {
+  it('marks only the Game Over page noindex', () => {
     const noindexRoutes = documents
       .filter(({ $ }) => $('meta[name="robots"][content*="noindex"]').length)
       .map(({ route }) => route.canonicalPath);
@@ -308,15 +308,15 @@ describe('built document metadata', () => {
 });
 
 describe('built discovery files', () => {
-  it('emits all 37 route-oracle artifacts', async () => {
-    expect(routeFixture.expectedArtifactCount).toBe(37);
+  it('emits all 35 route-oracle artifacts', async () => {
+    expect(routeFixture.expectedArtifactCount).toBe(35);
     await expect(
       Promise.all(
         routeFixture.routes.map((route) =>
           access(join(distRoot, route.outputPath)),
         ),
       ),
-    ).resolves.toHaveLength(37);
+    ).resolves.toHaveLength(35);
   });
 
   it('publishes the newest ten posts as full-content RSS with stable URLs and dates', () => {
@@ -403,7 +403,7 @@ describe('built discovery files', () => {
 
   it('ships the reviewed fallback art at a wide social-card aspect ratio', async () => {
     const metadata = await sharp(
-      join(repositoryRoot, 'src/assets/social/default-og-v2.png'),
+      join(repositoryRoot, 'src/assets/social/default-og-v3.png'),
     ).metadata();
 
     expect(metadata.width).toBeGreaterThanOrEqual(1200);

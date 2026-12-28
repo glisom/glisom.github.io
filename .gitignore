@@ -10,5 +10,3 @@ dist/
 .vercel/
 test-results/
 playwright-report/
-design-reference/vite-homepage/node_modules/
-design-reference/vite-homepage/dist/
