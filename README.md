@@ -34,12 +34,28 @@ Blog posts, `/listwithme/` and its legal pages are ordinary full pages. The
 Instruction booklet under the console lists everything as plain links, and it
 is what works when scripts are off.
 
-Cartridge labels draw a small pixel icon by default. To give one painted art,
-save a 16:9 picture in `src/assets/carts/` named after the cartridge: `quest`,
-`devlog`, `arcade`, `skills`, `tennis`, `stars` or `link`, as `.png`, `.jpg` or
-`.webp`.
-The build resizes it, and the title moves onto a solid tab so it reads over any
-picture.
+Every cartridge label wears a painted picture from `src/assets/carts/`, named
+after the cartridge: `quest`, `devlog`, `arcade`, `skills`, `tennis`, `stars` or
+`link`, as `.png`, `.jpg` or `.webp`. The title sits on a solid tab so it reads
+over any picture, and a cartridge with no picture falls back to a small pixel
+icon. The Instruction booklet's cover is `src/assets/booklet/cover.webp`, and a
+post's header drawing is the `featuredArt` in its frontmatter, kept in
+`src/assets/evidence/`.
+
+`npm run art:prepare` turns a new picture into one of the three. It crops and
+resizes it, drops whatever the tool that made it wrote into the file, and
+reprints a post drawing in white paper and one ink, so the page's own paper
+shows through it by day and the print turns round cleanly at night:
+
+```sh
+npm run art:prepare -- label path/to/picture.png quest
+npm run art:prepare -- cover path/to/picture.png
+npm run art:prepare -- ink path/to/picture.png drawing-name
+```
+
+Add `--crop=left,top,width,height` to choose the part to keep. A post drawing
+also goes in `scripts/data/blog-enrichments.ts`, so regenerating the posts
+keeps it.
 
 Math Run's landing, support and privacy pages are plain files in
 `public/math-run/`. They are not part of the console and ship byte for byte;

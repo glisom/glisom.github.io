@@ -34,6 +34,10 @@ preservedHeadingIds:
   - platform-support
 numberHeadings: false
 originalTimestamp: "2026-02-07T20:00:00.000Z"
+featuredArt:
+  src: evidence/healthql-phone.png
+  alt: A fine blue engraving of two hands holding a phone that shows a heartbeat line inside two orbit rings
+  decorative: false
 relatedProject: healthql
 ---
 HealthQL v1.1.0 adds full React Native and Expo support. You can now query Apple HealthKit using the same SQL syntax from JavaScript/TypeScript apps.

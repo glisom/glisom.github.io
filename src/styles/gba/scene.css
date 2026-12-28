@@ -1176,6 +1176,84 @@ html {
   text-transform: uppercase;
 }
 
+/*
+ * The first page opens beside the booklet's cover: the painting, with the
+ * console's name printed in the clear yellow above it.
+ */
+.booklet-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 30%, 230px);
+  gap: clamp(18px, 4vw, 40px);
+  align-items: start;
+}
+
+.booklet-front-copy > :last-child {
+  margin-bottom: 0;
+}
+
+.booklet-cover {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  /* The painting's own yellow, so the cover holds its shape while it loads. */
+  background: var(--sun);
+  box-shadow: 5px 5px 0 var(--shadow);
+  color: var(--on-sun);
+  rotate: 2deg;
+}
+
+.booklet-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.booklet-cover-name,
+.booklet-cover-kind {
+  position: absolute;
+  left: 8cqw;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.booklet-cover-name {
+  top: 7cqw;
+  font-family: var(--font-brand);
+  font-size: 12cqw;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.booklet-cover-name span {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.6em;
+  letter-spacing: 0.16em;
+}
+
+.booklet-cover-kind {
+  top: 30cqw;
+  font-family: var(--font-pixel);
+  font-size: 5.2cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* Too narrow for two columns: the cover goes on top, as on a real booklet. */
+@media (max-width: 560px) {
+  .booklet-front {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booklet-cover {
+    order: -1;
+    width: min(210px, 62%);
+  }
+}
+
 .booklet-pages h3 {
   margin: 2.2em 0 0.5em;
   padding-bottom: 6px;
@@ -1786,7 +1864,8 @@ html {
     filter: brightness(0.82) saturate(0.9);
   }
 
-  .cart {
+  .cart,
+  .booklet-cover {
     filter: brightness(0.86);
   }
 

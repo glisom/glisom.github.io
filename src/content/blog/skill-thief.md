@@ -25,6 +25,10 @@ preservedHeadingIds:
   - try-it
 numberHeadings: false
 originalTimestamp: '2026-09-01T12:00:00.000Z'
+featuredArt:
+  src: evidence/skill-thief-lightbulb.png
+  alt: A fine blue engraving of a gloved hand lifting a light bulb out of an open cardboard box
+  decorative: false
 ---
 I read a lot of other people's agent setups. Skills repos, plugins, conference talks, that one blog post everybody links. There are almost always good ideas in there. What I kept getting wrong was what to do next.
 
