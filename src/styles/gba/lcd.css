@@ -1301,6 +1301,11 @@
   color: var(--dusk);
 }
 
+/* The word is the color of the rings it explains. */
+.stars-ring {
+  color: #7ce8c3;
+}
+
 .stars-tones span::before {
   display: inline-block;
   width: 4px;

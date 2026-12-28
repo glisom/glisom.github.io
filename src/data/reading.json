@@ -890,5 +890,23 @@
       "read": "2026-12-02",
       "published": 2014
     }
+  ],
+  "reading": [
+    {
+      "id": "19139187",
+      "title": "The Watch Repairer's Manual",
+      "author": "Henry B. Fried",
+      "pages": 326,
+      "published": 1986,
+      "asOf": "2026-12-23"
+    },
+    {
+      "id": "56793452",
+      "title": "The Stand",
+      "author": "Stephen King",
+      "pages": 1213,
+      "published": 1978,
+      "asOf": "2026-12-23"
+    }
   ]
 }

@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { address, openConsole } from './console-helpers';
 import { expect, test } from './fixtures';
+
+type Listed = { id: string; title: string };
+const reading = JSON.parse(
+  readFileSync(new URL('../../src/data/reading.json', import.meta.url), 'utf8'),
+) as { books: Listed[]; reading: Listed[] };
 
 const POST_PATH = /^\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9_-]+\.html$/;
 
@@ -158,6 +164,47 @@ test('the instruction booklet lists every post, and Escape closes it before it e
   await page.keyboard.press('Escape');
   await expect(page.locator('.screen-system button.system-row')).toHaveCount(7);
   expect(address(page)).toBe('/');
+});
+
+test('Star Shelf opens on a book being read now, and the booklet lists it first', async ({
+  page,
+}) => {
+  await openConsole(page, '/#reading');
+  const { books, reading: now } = reading;
+  const newest = now.at(-1)!;
+
+  // The rings come after every finished star, so the newest one is picked.
+  await expect(page.locator('.stars-title')).toHaveText(newest.title);
+  await expect(page.locator('.stars-when')).toHaveText('Reading now');
+  await expect(page.locator('.stars-title')).toHaveAttribute(
+    'href',
+    `https://www.goodreads.com/book/show/${newest.id}`,
+  );
+  await expect(page.locator('.screen-stars [role=status]')).toHaveText(
+    /Reading now\./,
+  );
+  // Only finished books are counted.
+  await expect(page.locator('.stars-count')).toContainText(
+    `${books.length} books`,
+  );
+
+  // Left steps back through the rings to the last book that was finished.
+  await page.locator('[data-screen]').focus();
+  for (let step = 0; step < now.length; step++)
+    await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.stars-title')).toHaveText(books.at(-1)!.title);
+  await expect(page.locator('.stars-when')).not.toHaveText('Reading now');
+
+  const section = page.locator('details[data-booklet]');
+  await section.locator('summary').click();
+  const heading = section.getByRole('heading', { name: 'Reading now' });
+  await expect(heading).toBeVisible();
+  await expect(
+    heading.locator('xpath=following-sibling::ul[1]/li'),
+  ).toHaveCount(now.length);
+  await expect(
+    heading.locator('xpath=following-sibling::ul[1]/li[1]/a'),
+  ).toHaveText(newest.title);
 });
 
 test.describe('zoom', () => {

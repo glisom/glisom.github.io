@@ -5,6 +5,7 @@
  * as the manual for people who would rather not play for their links.
  */
 import reading from '../../data/reading.json';
+import type { CurrentBook } from '../../gba/types';
 import { SOCIAL_LINKS } from '../../data/social';
 import {
   comparePostsNewestFirst,
@@ -40,6 +41,8 @@ const books = reading.books.toReversed();
 const readingYears = [...new Set(books.map((book) => book.read.slice(0, 4)))];
 const pages = books.reduce((sum, book) => sum + book.pages, 0);
 const count = (value: number) => value.toLocaleString('en-US');
+// The newest one I picked up comes first.
+const nowReading: CurrentBook[] = reading.reading.toReversed();
 ---
 
 <details class="booklet" id="booklet" data-booklet>
@@ -186,10 +189,39 @@ const count = (value: number) => value.toLocaleString('en-US');
 
     <h3 id="booklet-reading">Reading</h3>
     <p>
-      The {books.length} books I finished in the last {readingYears.length} years,
-      {count(pages)} pages in all, newest first. The Star Shelf cartridge draws them
-      as a night sky. Each title opens its page on Goodreads.
+      The {books.length} books I finished in the last {readingYears.length} years,{
+        ' '
+      }
+      {count(pages)} pages in all, newest first, after the ones I am reading now.
+      The Star Shelf cartridge draws them as a night sky. Each title opens its page
+      on Goodreads.
     </p>
+    {
+      nowReading.length > 0 && (
+        <>
+          <h4>Reading now</h4>
+          <ul>
+            {nowReading.map((book) => (
+              <li>
+                <a
+                  href={`https://www.goodreads.com/book/show/${book.id}`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {book.title}
+                </a>{' '}
+                by {book.author}
+                <small>
+                  {' '}
+                  {book.series && `${book.series} ${book.number}. `}
+                  {count(book.pages)} pages.
+                </small>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
     {
       readingYears.map((year) => (
         <>

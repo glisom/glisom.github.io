@@ -3,9 +3,11 @@ import { h } from '../dom';
 import {
   SKY,
   buildSky,
+  isFinished,
   monthAt,
   nextGroup,
   nextYear,
+  reachOf,
   shortDay,
   starAt,
   type Sky,
@@ -22,6 +24,8 @@ const TONES = [
   { core: '#ffffff', arm: '#ffe58a', tip: '#c79a3a' },
 ] as const;
 const TONE_NAMES = ['none', '1-2', '3', '4', '5'];
+/** A book I am still reading: a ring that has not lit yet. */
+const RING = { core: '#eafff6', edge: '#7ce8c3', dim: '#3c9c84' } as const;
 
 /** The night, from the top of the sky down to the glow on the horizon. */
 const NIGHT = [
@@ -121,6 +125,18 @@ function paintStar(g: G, star: Star, dim: boolean): void {
   dot(g, x, y, dim && size === 0 ? arm : core);
 }
 
+/** A diamond ring, with a middle that comes and goes while the book is open. */
+function paintRing(g: G, star: Star, lit: boolean): void {
+  const { x, y } = star;
+  const reach = reachOf(star);
+  for (let dx = -reach; dx <= reach; dx++) {
+    const dy = reach - Math.abs(dx);
+    dot(g, x + dx, y + dy, RING.edge);
+    dot(g, x + dx, y - dy, RING.edge);
+  }
+  dot(g, x, y, lit ? RING.core : RING.dim);
+}
+
 /** A line between two stars; dotted unless its constellation is picked. */
 function paintLine(g: G, from: Star, to: Star, picked: boolean): void {
   const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y));
@@ -133,8 +149,9 @@ function paintLine(g: G, from: Star, to: Star, picked: boolean): void {
 }
 
 /**
- * Three years of reading as a night sky. Each star is a book; the cartridge
- * fills the sky in the order the books were read, then lets you look around.
+ * Three years of reading as a night sky. Each star is a book, and a ring is
+ * one still being read; the cartridge fills the sky in the order the books
+ * were read, then lets you look around.
  */
 export function createStarShelf(): Cart {
   let context: CartContext;
@@ -166,8 +183,9 @@ export function createStarShelf(): Cart {
   const ui = () => context.ui;
   const number = (value: number) => value.toLocaleString('en-US');
 
+  /** The books and pages of the finished stars that are out. */
   function showCount(): void {
-    const out = sky.stars.slice(0, shown);
+    const out = sky.stars.slice(0, shown).filter(({ reading }) => !reading);
     const pages = out.reduce((sum, { book }) => sum + book.pages, 0);
     count.textContent = `${out.length} books  ${number(pages)} pages`;
   }
@@ -195,23 +213,26 @@ export function createStarShelf(): Cart {
     const changed = index !== picked;
     picked = index;
     const { book } = star;
+    const done = isFinished(book);
     const series = book.series ? `${book.series} ${book.number}` : '';
     title.textContent = book.title;
     title.href = `https://www.goodreads.com/book/show/${book.id}`;
     by.textContent = book.author;
-    when.textContent = shortDay(book.read);
+    when.textContent = done ? shortDay(book.read) : 'Reading now';
     facts.replaceChildren(
-      pips(book.rating),
+      ...(done ? [pips(book.rating)] : []),
       h('span', {}, `${number(book.pages)} pages`),
       h('span', { class: 'stars-series' }, series),
     );
     status.textContent = [
       `${book.title} by ${book.author}.`,
-      `Finished ${shortDay(book.read)}.`,
-      book.rating ? `${book.rating} out of 5.` : 'Not rated.',
+      done ? `Finished ${shortDay(book.read)}.` : 'Reading now.',
+      !done ? '' : book.rating ? `${book.rating} out of 5.` : 'Not rated.',
       `${number(book.pages)} pages.`,
       book.series ? `${book.series}, book ${book.number}.` : '',
-    ].join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
     if (changed && !quiet) context.sound.play('move');
   }
 
@@ -275,7 +296,7 @@ export function createStarShelf(): Cart {
   return {
     start(next) {
       context = next;
-      sky = buildSky(context.data.books);
+      sky = buildSky(context.data.books, context.data.reading);
       backdrop = makeBackdrop(sky);
       sprites = {
         left: [0, 1, 2].map((step) =>
@@ -307,6 +328,13 @@ export function createStarShelf(): Cart {
           'ul',
           {},
           h('li', {}, 'Each star is a book I finished.'),
+          h(
+            'li',
+            {},
+            'A ',
+            h('span', { class: 'stars-ring' }, 'ring'),
+            ' is one I am reading now.',
+          ),
           h('li', {}, 'Left to right is when I read it.'),
           h('li', {}, 'Higher up was published later.'),
           h('li', {}, 'A bigger star is a longer book.'),
@@ -463,8 +491,14 @@ export function createStarShelf(): Cart {
         }
 
       for (let index = 0; index < shown; index++) {
+        const star = sky.stars[index]!;
+        if (star.reading) {
+          // Its middle glows and fades, about once a second and a half.
+          paintRing(g, star, reducedMotion || (tick + index * 37) % 96 < 56);
+          continue;
+        }
         const twinkle = !reducedMotion && (tick + index * 37) % 190 < 9;
-        paintStar(g, sky.stars[index]!, twinkle);
+        paintStar(g, star, twinkle);
       }
 
       // A star arrives with a ring that opens and fades.
@@ -483,7 +517,7 @@ export function createStarShelf(): Cart {
 
       if (chosen && (reducedMotion || tick % 48 < 34)) {
         // Brackets round the picked star.
-        const reach = chosen.size + 3;
+        const reach = reachOf(chosen) + 3;
         g.fillStyle = '#ffffff';
         for (const sx of [-1, 1])
           for (const sy of [-1, 1]) {

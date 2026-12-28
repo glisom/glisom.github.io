@@ -53,6 +53,22 @@ export interface BookEntry {
   published: number;
 }
 
+/** A book I am reading now: no finish date and no rating yet. */
+export interface CurrentBook {
+  /** Its Goodreads id. */
+  id: string;
+  title: string;
+  author: string;
+  series?: string;
+  /** Its place in the series. */
+  number?: number;
+  pages: number;
+  /** The year it first came out. */
+  published: number;
+  /** The day the list was made, as YYYY-MM-DD: I was reading it then. */
+  asOf: string;
+}
+
 /** Everything the cartridges show, serialised into the page at build time. */
 export interface GbaData {
   posts: PostEntry[];
@@ -60,6 +76,7 @@ export interface GbaData {
   skills: SkillEntry[];
   socials: SocialEntry[];
   books: BookEntry[];
+  reading: CurrentBook[];
 }
 
 export interface Sound {

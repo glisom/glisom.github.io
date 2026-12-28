@@ -5,9 +5,10 @@
  *   npm run reading:import -- path/to/goodreads_library_export.csv [--years 3]
  *
  * It keeps the books on the "read" shelf that have a finish date in the last
- * few calendar years, and writes src/data/reading.json. Reviews and private
- * notes are never copied. To leave a book out, add its Goodreads id to the
- * "exclude" list in that file; the list survives the next import.
+ * few calendar years, plus whatever is on the "currently-reading" shelf, and
+ * writes src/data/reading.json. Reviews and private notes are never copied.
+ * To leave a book out, add its Goodreads id to the "exclude" list in that
+ * file; the list survives the next import.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,6 +18,9 @@ const OUTPUT = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   '../src/data/reading.json',
 );
+
+/** A date the way Goodreads writes it: 2026/12/02. */
+const DATE = /^\d{4}\/\d{2}\/\d{2}$/;
 
 /**
  * @typedef {object} Book
@@ -29,6 +33,19 @@ const OUTPUT = path.join(
  * @property {number} rating Out of 5; 0 means not rated.
  * @property {string} read The day it was finished, as YYYY-MM-DD.
  * @property {number} published The year it first came out.
+ */
+
+/**
+ * A book on the "currently-reading" shelf: no finish date and no rating yet.
+ * @typedef {object} CurrentBook
+ * @property {string} id Its Goodreads id.
+ * @property {string} title
+ * @property {string} [series]
+ * @property {number} [number] Its place in the series.
+ * @property {string} author
+ * @property {number} pages
+ * @property {number} published The year it first came out.
+ * @property {string} asOf The day the list was made, as YYYY-MM-DD.
  */
 
 /**
@@ -113,7 +130,7 @@ export function seriesKey(name) {
 export function toBooks(records, { years = 3, exclude = [] } = {}) {
   const read = records
     .filter((record) => record['Exclusive Shelf'] === 'read')
-    .filter((record) => /^\d{4}\/\d{2}\/\d{2}$/.test(record['Date Read']))
+    .filter((record) => DATE.test(record['Date Read']))
     .filter((record) => !exclude.includes(record['Book Id']));
   if (!read.length) return [];
   const lastYear = Math.max(
@@ -157,6 +174,59 @@ export function toBooks(records, { years = 3, exclude = [] } = {}) {
   }));
 }
 
+/**
+ * The last day anything was added or finished, as YYYY-MM-DD: the nearest an
+ * export comes to saying when it was made.
+ * @param {Record<string, string>[]} records Rows of the export.
+ */
+export function latestDay(records) {
+  const days = records
+    .flatMap((record) => [record['Date Added'], record['Date Read']])
+    .filter((day) => DATE.test(day ?? ''));
+  return days.sort().at(-1)?.replaceAll('/', '-') ?? '';
+}
+
+/**
+ * The books being read now, in the order they were started on.
+ * @param {Record<string, string>[]} records Rows of the export.
+ * @param {{ asOf: string, exclude?: string[], books?: Book[] }} options
+ *   `asOf` is the day the list was made. `books` are the finished ones, so a
+ *   series is spelt the way they spell it.
+ * @returns {CurrentBook[]}
+ */
+export function toReading(records, { asOf, exclude = [], books = [] }) {
+  const names = new Map(
+    books
+      .filter(({ series }) => series)
+      .map(({ series }) => [seriesKey(series), series]),
+  );
+  return records
+    .filter((record) => record['Exclusive Shelf'] === 'currently-reading')
+    .filter((record) => !exclude.includes(record['Book Id']))
+    .sort(
+      (a, b) =>
+        (a['Date Added'] ?? '').localeCompare(b['Date Added'] ?? '') ||
+        a.Title.localeCompare(b.Title),
+    )
+    .map((record) => {
+      const { title, series, number } = splitTitle(record.Title);
+      return {
+        id: record['Book Id'],
+        title,
+        ...(series
+          ? { series: names.get(seriesKey(series)) ?? series, number }
+          : {}),
+        author: tidy(record.Author),
+        pages: Number(record['Number of Pages']) || 0,
+        published:
+          Number(record['Original Publication Year']) ||
+          Number(record['Year Published']) ||
+          Number(asOf.slice(0, 4)),
+        asOf,
+      };
+    });
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const source = args.find((arg) => !arg.startsWith('--'));
@@ -180,16 +250,26 @@ async function main() {
     // First import: there is no list to keep.
   }
   const csv = (await readFile(source, 'utf8')).replace(/^\uFEFF/, '');
-  const books = toBooks(parseCsv(csv), { years, exclude });
+  const records = parseCsv(csv);
+  const books = toBooks(records, { years, exclude });
   if (!books.length) {
     console.error(`No read books with a finish date in ${source}`);
     process.exit(1);
   }
-  await writeFile(OUTPUT, `${JSON.stringify({ exclude, books }, null, 2)}\n`);
+  // A dated file name ("2026-12-23-goodreads-library-export.csv") says when
+  // the export was made; otherwise its newest entry is the best guess.
+  const named = /^\d{4}-\d{2}-\d{2}/.exec(path.basename(source))?.[0] ?? '';
+  const asOf = [named, latestDay(records)].sort().at(-1);
+  const reading = toReading(records, { asOf, exclude, books });
+  await writeFile(
+    OUTPUT,
+    `${JSON.stringify({ exclude, books, reading }, null, 2)}\n`,
+  );
   const pages = books.reduce((sum, book) => sum + book.pages, 0);
   console.log(
     `Wrote ${books.length} books (${pages.toLocaleString('en-US')} pages), ` +
-      `${books[0].read} to ${books.at(-1).read}, to src/data/reading.json`,
+      `${books[0].read} to ${books.at(-1).read}, and ${reading.length} being ` +
+      `read as of ${asOf}, to src/data/reading.json`,
   );
 }
 

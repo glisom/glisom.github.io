@@ -61,5 +61,6 @@ export function buildGbaData(graph: ContentGraph): GbaData {
     skills,
     socials: SOCIAL_LINKS.map(({ id, label, href }) => ({ id, label, href })),
     books: reading.books,
+    reading: reading.reading,
   };
 }

@@ -58,9 +58,11 @@ close-up of the lens, then the screen filling the window. Each step is one
 Star Shelf draws the books in `src/data/reading.json`. To refresh it, export
 your library from Goodreads and run
 `npm run reading:import -- path/to/export.csv`. It keeps the finished books of
-the last three calendar years and never copies reviews or notes. To leave a
-book out, add its Goodreads id to `exclude` in that file and run the import
-again.
+the last three calendar years, plus whatever is on the currently-reading
+shelf, and never copies reviews or notes. A book being read is drawn as a ring
+at the day the export was made: the date at the start of the file's name, or
+the newest date inside it. To leave a book out, add its Goodreads id to
+`exclude` in that file and run the import again.
 
 The console is laid out in one 1000 by 600 space. The shell drawing in
 `Console.astro` uses those units and the buttons in `scene.css` use the same

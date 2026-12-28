@@ -9,8 +9,9 @@
  *   tone     what I rated it
  *   lines    books in one series, in the order I read them
  *   hills    how many pages I read around that time
+ *   rings    books I am reading now, at the day the list was made
  */
-import type { BookEntry } from '../types';
+import type { BookEntry, CurrentBook } from '../types';
 
 /** Where things sit on the 240 by 160 screen. */
 export const SKY = {
@@ -42,7 +43,9 @@ const MONTHS = [
 ];
 
 export interface Star {
-  book: BookEntry;
+  book: BookEntry | CurrentBook;
+  /** Still being read, so it is drawn as a ring and counts for no pages. */
+  reading: boolean;
   x: number;
   y: number;
   /** Days from the first of January of the first year. */
@@ -62,7 +65,7 @@ export interface Constellation {
 }
 
 export interface Sky {
-  /** In the order I read them. */
+  /** In the order I read them; the ones I am reading now come last. */
   stars: Star[];
   groups: Constellation[];
   /** How tall the hills are in each of the 240 columns. */
@@ -70,8 +73,17 @@ export interface Sky {
   years: { year: number; x: number }[];
   /** How many days the sky runs across. */
   days: number;
+  /** Pages of the finished books. */
   pages: number;
 }
+
+/** A finished book has the day it was finished. */
+export const isFinished = (book: Star['book']): book is BookEntry =>
+  'read' in book;
+
+/** How far a star is drawn from its middle: a ring is wider than its star. */
+export const reachOf = ({ size, reading }: Pick<Star, 'size' | 'reading'>) =>
+  reading ? Math.max(2, size + 1) : size;
 
 /** Days since 1970 for a YYYY-MM-DD date. */
 export const dayOf = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY;
@@ -116,7 +128,31 @@ function spread(stars: Star[]): void {
   }
 }
 
-export function buildSky(books: readonly BookEntry[]): Sky {
+/**
+ * A ring takes the free spot nearest where it belongs. The finished stars
+ * stay put, so starting a book never rearranges the sky.
+ */
+function settle(ring: Star, others: readonly Star[]): void {
+  const clear = (y: number) =>
+    others.every(
+      (other) =>
+        Math.abs(other.x - ring.x) >= reachOf(other) + reachOf(ring) + 3 ||
+        Math.abs(other.y - y) >= reachOf(other) + reachOf(ring) + 3,
+    );
+  const home = Math.max(SKY.top, Math.min(SKY.bottom, Math.round(ring.y)));
+  ring.y = home;
+  for (let step = 0; step <= SKY.bottom - SKY.top; step++)
+    for (const y of [home - step, home + step])
+      if (y >= SKY.top && y <= SKY.bottom && clear(y)) {
+        ring.y = y;
+        return;
+      }
+}
+
+export function buildSky(
+  books: readonly BookEntry[],
+  reading: readonly CurrentBook[] = [],
+): Sky {
   const read = [...books].sort((a, b) => a.read.localeCompare(b.read));
   if (!read.length)
     return { stars: [], groups: [], ridge: [], years: [], days: 0, pages: 0 };
@@ -130,18 +166,21 @@ export function buildSky(books: readonly BookEntry[]): Sky {
 
   // Age on a log scale: the last few years get most of the sky, and a book
   // from 1926 still has somewhere to go.
-  const ageOf = (book: BookEntry) => Math.max(1, lastYear + 1 - book.published);
+  const ageOf = (book: Star['book']) =>
+    Math.max(1, lastYear + 1 - book.published);
   const oldest = Math.max(2, ...read.map(ageOf));
+  const height = (book: Star['book']) =>
+    SKY.top +
+    ((SKY.bottom - SKY.top) * Math.log(ageOf(book))) / Math.log(oldest);
 
   const stars: Star[] = read.map((book) => {
     const day = dayOf(book.read) - start;
     return {
       book,
+      reading: false,
       day,
       x: Math.round(across(day + 0.5)),
-      y:
-        SKY.top +
-        ((SKY.bottom - SKY.top) * Math.log(ageOf(book))) / Math.log(oldest),
+      y: height(book),
       size: sizeOf(book.pages),
       tone: toneOf(book.rating),
       group: -1,
@@ -149,6 +188,25 @@ export function buildSky(books: readonly BookEntry[]): Sky {
   });
   spread(stars);
   for (const star of stars) star.y = Math.round(star.y);
+
+  // What I am reading now sits where the list ends: the day it was made, but
+  // never before the last finished book or past the edge of the sky.
+  const latest = stars.at(-1)!.day;
+  for (const book of reading) {
+    const day = Math.min(days - 1, Math.max(latest, dayOf(book.asOf) - start));
+    const ring: Star = {
+      book,
+      reading: true,
+      day,
+      x: Math.round(across(day + 0.5)),
+      y: height(book),
+      size: sizeOf(book.pages),
+      tone: 0,
+      group: -1,
+    };
+    settle(ring, stars);
+    stars.push(ring);
+  }
 
   const groups: Constellation[] = [];
   const bySeries = new Map<string, number[]>();
@@ -167,8 +225,10 @@ export function buildSky(books: readonly BookEntry[]): Sky {
   const reach = 7;
   const heights = Array.from({ length: SKY.width }, (_, column) =>
     stars.reduce(
-      (sum, { x, book }) =>
-        sum + book.pages * Math.max(0, 1 - Math.abs(x - column) / reach),
+      (sum, { x, book, reading }) =>
+        reading
+          ? sum
+          : sum + book.pages * Math.max(0, 1 - Math.abs(x - column) / reach),
       0,
     ),
   );
@@ -245,12 +305,17 @@ export function nextGroup(sky: Sky, from: number, step: 1 | -1): number {
   );
 }
 
-/** The first book of the next year (or of the year before), going round. */
+/**
+ * The first book of the next year (or of the year before), going round. What
+ * I am reading now is one more stop after the last year.
+ */
 export function nextYear(sky: Sky, from: number, step: 1 | -1): number {
+  const stop = ({ book }: Star) =>
+    isFinished(book) ? book.read.slice(0, 4) : 'now';
   const firsts: number[] = [];
-  sky.stars.forEach(({ book }, index) => {
-    const before = sky.stars[index - 1]?.book.read.slice(0, 4);
-    if (book.read.slice(0, 4) !== before) firsts.push(index);
+  sky.stars.forEach((star, index) => {
+    const before = sky.stars[index - 1];
+    if (!before || stop(star) !== stop(before)) firsts.push(index);
   });
   return hop(firsts, from, step);
 }

@@ -107,7 +107,7 @@ describe('built console pages', () => {
       const data = JSON.parse(
         $('script#gba-data[type="application/json"]').text(),
       ) as Record<
-        'posts' | 'apps' | 'skills' | 'socials' | 'books',
+        'posts' | 'apps' | 'skills' | 'socials' | 'books' | 'reading',
         { href?: string }[]
       >;
 
@@ -116,6 +116,7 @@ describe('built console pages', () => {
       expect(data.skills).toHaveLength(7);
       expect(data.socials).toHaveLength(5);
       expect(data.books).toHaveLength(readingBooks.length);
+      expect(data.reading).toHaveLength(reading.reading.length);
       expect(data.books.length).toBeGreaterThan(0);
       expect(data.posts.map(({ href }) => href).toSorted()).toEqual(
         postPaths.toSorted(),
@@ -130,7 +131,7 @@ describe('built console pages', () => {
       // Every star in the Star Shelf is also a line in the booklet.
       expect(
         booklet.find('a[href^="https://www.goodreads.com/book/show/"]'),
-      ).toHaveLength(readingBooks.length);
+      ).toHaveLength(readingBooks.length + reading.reading.length);
     },
   );
 

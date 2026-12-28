@@ -1,23 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  latestDay,
   parseCsv,
   seriesKey,
   splitTitle,
   toBooks,
+  toReading,
 } from '../../scripts/import-goodreads.mjs';
 import reading from '../../src/data/reading.json';
 import {
   SKY,
   buildSky,
+  isFinished,
   monthAt,
   nextGroup,
   nextYear,
+  reachOf,
   shortDay,
   sizeOf,
   starAt,
   toneOf,
 } from '../../src/gba/stars/sky';
-import type { BookEntry } from '../../src/gba/types';
+import type { BookEntry, CurrentBook } from '../../src/gba/types';
 
 const book = (over: Partial<BookEntry>): BookEntry => ({
   id: '1',
@@ -27,6 +31,16 @@ const book = (over: Partial<BookEntry>): BookEntry => ({
   rating: 4,
   read: '2025-06-15',
   published: 2020,
+  ...over,
+});
+
+const current = (over: Partial<CurrentBook>): CurrentBook => ({
+  id: '9',
+  title: 'Half Read',
+  author: 'Someone',
+  pages: 300,
+  published: 2020,
+  asOf: '2025-06-20',
   ...over,
 });
 
@@ -131,8 +145,88 @@ describe('the Goodreads import', () => {
   });
 });
 
+describe('the books being read now', () => {
+  const records = parseCsv(
+    [
+      'Book Id,Title,Author,My Rating,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Exclusive Shelf,My Review,Private Notes',
+      '1,"One (The Saga, #1)",An Author,5,320,2021,2019,2025/03/02,2025/02/01,read,,',
+      '2,"Three (Saga, #3)",An Author,0,410,2023,,,2025/11/20,currently-reading,,a private thought',
+      '3,"Picked Up First",Other Author,0,,2001,1949,,2025/10/05,currently-reading,,',
+      '4,"Hidden",An Author,0,100,2020,2020,,2025/12/01,currently-reading,,',
+      '5,"Later",An Author,0,100,2020,2020,,2025/12/09,to-read,,',
+    ].join('\n'),
+  );
+
+  it('keeps the currently-reading shelf, in the order the books were picked up', () => {
+    const books = toBooks(records);
+    const now = toReading(records, {
+      asOf: '2025-12-10',
+      exclude: ['4'],
+      books,
+    });
+
+    expect(now).toEqual([
+      {
+        id: '3',
+        title: 'Picked Up First',
+        author: 'Other Author',
+        pages: 0,
+        published: 1949,
+        asOf: '2025-12-10',
+      },
+      {
+        id: '2',
+        title: 'Three',
+        // Spelt the way the finished book of the series spells it.
+        series: 'The Saga',
+        number: 3,
+        author: 'An Author',
+        pages: 410,
+        published: 2023,
+        asOf: '2025-12-10',
+      },
+    ]);
+    expect(JSON.stringify(now)).not.toContain('private thought');
+    // Finished books are a separate list, and stay one.
+    expect(books.map(({ id }) => id)).toEqual(['1']);
+  });
+
+  it('dates an export by the last thing added or finished', () => {
+    expect(latestDay(records)).toBe('2025-12-09');
+    expect(latestDay([])).toBe('');
+  });
+});
+
 describe('the committed reading list', () => {
   const { books, exclude } = reading;
+
+  it('lists what is being read now apart from what is finished', () => {
+    const finished = new Set(books.map(({ id }) => id));
+    for (const entry of reading.reading) {
+      expect(
+        Object.keys(entry).filter(
+          (key) =>
+            ![
+              'id',
+              'title',
+              'series',
+              'number',
+              'author',
+              'pages',
+              'published',
+              'asOf',
+            ].includes(key),
+        ),
+        entry.title,
+      ).toEqual([]);
+      expect(entry.id, entry.title).toMatch(/^\d+$/);
+      expect(entry.asOf, entry.title).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(finished.has(entry.id), entry.title).toBe(false);
+      expect(exclude, entry.title).not.toContain(entry.id);
+      // The list was made after the last book in it was finished.
+      expect(entry.asOf >= books.at(-1)!.read, entry.title).toBe(true);
+    }
+  });
 
   it('holds only what the Star Shelf draws', () => {
     expect(books.length).toBeGreaterThan(0);
@@ -199,9 +293,11 @@ describe('the night sky', () => {
   });
 
   it('keeps every star of the real list inside the sky and apart from the others', () => {
-    const sky = buildSky(reading.books);
+    const sky = buildSky(reading.books, reading.reading);
 
-    expect(sky.stars).toHaveLength(reading.books.length);
+    expect(sky.stars).toHaveLength(
+      reading.books.length + reading.reading.length,
+    );
     for (const star of sky.stars) {
       expect(star.x, star.book.title).toBeGreaterThanOrEqual(SKY.left);
       expect(star.x, star.book.title).toBeLessThanOrEqual(SKY.right);
@@ -210,6 +306,69 @@ describe('the night sky', () => {
     }
     const centres = new Set(sky.stars.map(({ x, y }) => `${x},${y}`));
     expect(centres.size).toBe(sky.stars.length);
+  });
+
+  it('draws a book being read as a ring where the list ends, and counts no pages for it', () => {
+    const finished = [
+      book({ id: 'a', read: '2025-03-01', pages: 400 }),
+      book({ id: 'b', read: '2025-06-15', pages: 200, published: 2020 }),
+    ];
+    const without = buildSky(finished);
+    const sky = buildSky(finished, [
+      current({ id: 'now', asOf: '2025-06-20', pages: 1000, published: 2020 }),
+    ]);
+    const [, last, ring] = sky.stars;
+
+    expect(sky.stars.map(({ reading }) => reading)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(isFinished(ring!.book)).toBe(false);
+    expect(isFinished(last!.book)).toBe(true);
+    // Five days after the last finished book: next to it, never before it.
+    expect(ring!.day).toBe(last!.day + 5);
+    expect(ring!.x).toBeGreaterThanOrEqual(last!.x);
+    // A ring is wider than the star of a book that long, and keeps clear.
+    expect(reachOf(ring!)).toBe(ring!.size + 1);
+    expect(
+      Math.abs(ring!.x - last!.x) >= reachOf(ring!) + reachOf(last!) + 3 ||
+        Math.abs(ring!.y - last!.y) >= reachOf(ring!) + reachOf(last!) + 3,
+    ).toBe(true);
+    // Nothing that was finished moves, and no hill rises for an unread page.
+    expect(sky.stars.slice(0, 2)).toEqual(without.stars);
+    expect(sky.ridge).toEqual(without.ridge);
+    expect(sky.pages).toBe(600);
+  });
+
+  it('keeps a ring inside the sky when the list is older or newer than it', () => {
+    const finished = [book({ read: '2025-06-15' })];
+    const early = buildSky(finished, [current({ asOf: '2025-01-01' })]);
+    const late = buildSky(finished, [current({ asOf: '2026-02-01' })]);
+
+    expect(early.stars[1]!.day).toBe(early.stars[0]!.day);
+    expect(late.stars[1]!.day).toBe(late.days - 1);
+    expect(late.stars[1]!.x).toBeLessThanOrEqual(SKY.right);
+    expect(late.years).toEqual([{ year: 2025, x: SKY.left }]);
+  });
+
+  it('joins a ring to the series it belongs to, and gives it its own stop after the last year', () => {
+    const sky = buildSky(
+      [
+        book({ id: 'a', read: '2024-05-05', series: 'Saga', number: 1 }),
+        book({ id: 'b', read: '2025-03-05', series: 'Saga', number: 2 }),
+      ],
+      [
+        current({ id: 'c', asOf: '2025-04-01', series: 'Saga', number: 3 }),
+        current({ id: 'd', asOf: '2025-04-01' }),
+      ],
+    );
+
+    expect(sky.groups).toEqual([{ name: 'Saga', stars: [0, 1, 2] }]);
+    expect(nextYear(sky, 0, 1)).toBe(1);
+    expect(nextYear(sky, 1, 1)).toBe(2);
+    expect(nextYear(sky, 3, 1)).toBe(0);
+    expect(nextYear(sky, 0, -1)).toBe(2);
   });
 
   it('joins a series into a constellation in reading order, and leaves a lone book out', () => {
