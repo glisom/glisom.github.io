@@ -29,6 +29,10 @@ preservedHeadingIds:
   - installation
 numberHeadings: false
 originalTimestamp: "2026-02-01T20:00:00.000Z"
+featuredArt:
+  src: evidence/healthql-stethoscope.png
+  alt: A fine blue engraving of a stethoscope coiled around a database cylinder
+  decorative: false
 relatedProject: healthql
 ---
 I built a Swift library that lets you query HealthKit data using SQL syntax. Working with HealthKit directly involves a lot of boilerplate—callback-based APIs, type-specific query objects, manual result transformation. HealthQL simplifies this into something more familiar.

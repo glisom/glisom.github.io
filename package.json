@@ -38,6 +38,7 @@
     "migrate:posts": "tsx scripts/migrate-jekyll-posts.ts",
     "reading:import": "node scripts/import-goodreads.mjs",
     "icons:build": "node scripts/build-icons.mjs",
+    "art:prepare": "node scripts/prepare-art.mjs",
     "migrate:posts:check": "tsx scripts/migrate-jekyll-posts.ts --check",
     "format:check": "prettier --check ."
   },

@@ -4,6 +4,8 @@
  * engines, screen readers and anyone without JavaScript read, and it doubles
  * as the manual for people who would rather not play for their links.
  */
+import { Image } from 'astro:assets';
+import cover from '../../assets/booklet/cover.webp';
 import reading from '../../data/reading.json';
 import type { CurrentBook } from '../../gba/types';
 import { SOCIAL_LINKS } from '../../data/social';
@@ -55,12 +57,29 @@ const nowReading: CurrentBook[] = reading.reading.toReversed();
   </summary>
 
   <div class="booklet-pages">
-    <h2>Instruction booklet</h2>
-    <p>
-      This site is a handheld console, and each cartridge is one part of it.
-      Everything the cartridges hold is also listed here, so you never have to
-      play for a link.
-    </p>
+    <header class="booklet-front">
+      <div class="booklet-front-copy">
+        <h2>Instruction booklet</h2>
+        <p>
+          This site is a handheld console, and each cartridge is one part of it.
+          Everything the cartridges hold is also listed here, so you never have
+          to play for a link.
+        </p>
+      </div>
+      {/* The heading beside it already says what this is. */}
+      <div class="booklet-cover" aria-hidden="true">
+        <Image
+          src={cover}
+          alt=""
+          data-decorative="true"
+          width={460}
+          loading="lazy"
+          draggable="false"
+        />
+        <span class="booklet-cover-name">Grant Boy <span>Advance</span></span>
+        <span class="booklet-cover-kind">Instruction booklet</span>
+      </div>
+    </header>
 
     <h3>How to play</h3>
     <p>

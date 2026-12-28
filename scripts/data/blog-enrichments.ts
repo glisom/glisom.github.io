@@ -185,6 +185,11 @@ export const BLOG_ENRICHMENTS = {
     ],
   },
   '/2026/02/01/healthql-sql-for-healthkit.html': {
+    featuredArt: {
+      src: 'evidence/healthql-stethoscope.png',
+      alt: 'A fine blue engraving of a stethoscope coiled around a database cylinder',
+      decorative: false,
+    },
     relatedProject: 'healthql',
     relationships: [
       { label: 'Built as', collection: 'projects', id: 'healthql' },
@@ -196,6 +201,11 @@ export const BLOG_ENRICHMENTS = {
     ],
   },
   '/2026/02/07/healthql-react-native.html': {
+    featuredArt: {
+      src: 'evidence/healthql-phone.png',
+      alt: 'A fine blue engraving of two hands holding a phone that shows a heartbeat line inside two orbit rings',
+      decorative: false,
+    },
     relatedProject: 'healthql',
     relationships: [
       { label: 'Built as', collection: 'projects', id: 'healthql' },
@@ -227,6 +237,11 @@ export const BLOG_ENRICHMENTS = {
     ],
   },
   '/2026/09/01/skill-thief.html': {
+    featuredArt: {
+      src: 'evidence/skill-thief-lightbulb.png',
+      alt: 'A fine blue engraving of a gloved hand lifting a light bulb out of an open cardboard box',
+      decorative: false,
+    },
     relationships: [
       {
         label: 'Related authored skill',
