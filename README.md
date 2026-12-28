@@ -15,11 +15,61 @@ npm run test:all
 ```
 
 `npm run dev` serves the Astro implementation from the repository root on port
-4321. The frozen Vite homepage reference lives at
-`design-reference/vite-homepage` and is served on port 4173 by the visual test
-tooling. Treat that reference as read-only.
+4321. `npm run test:all` builds the site, runs the contract tests in
+`tests/contracts/` against `dist/`, then runs the Playwright suite in
+`tests/e2e/` against `npm run preview` on the same port. The first Playwright
+run on a machine needs `npx playwright install chromium`.
+
+## How the site works
+
+The home page is the Grant Boy Advance: a handheld drawn in SVG and CSS
+(`src/components/gba/`, `src/styles/gba/`) whose screen runs small TypeScript
+cartridges (`src/gba/carts/`). Each cartridge is one part of the site: About,
+Blog, Apps, Skills, a tennis game, a night sky of the books I read, and
+Contact. `/about/`, `/blog/`,
+`/projects/` and `/skills/` serve the same console with that cartridge already
+in, and `/404.html` serves it on the Game Over screen.
+
+Blog posts, `/listwithme/` and its legal pages are ordinary full pages. The
+Instruction booklet under the console lists everything as plain links, and it
+is what works when scripts are off.
+
+Cartridge labels draw a small pixel icon by default. To give one painted art,
+save a 16:9 picture in `src/assets/carts/` named after the cartridge: `quest`,
+`devlog`, `arcade`, `skills`, `tennis`, `stars` or `link`, as `.png`, `.jpg` or
+`.webp`.
+The build resizes it, and the title moves onto a solid tab so it reads over any
+picture.
+
+Math Run's landing, support and privacy pages are plain files in
+`public/math-run/`. They are not part of the console and ship byte for byte;
+the App Store listing links to them. `npm run dev` opens them at `/math-run/`
+the way the live site does through `src/lib/dev/public-directory-indexes.ts`.
+
+On a phone held upright the console is the folding Grant Boy Advance XP: a lid
+and a base of the same size joined by a barrel hinge. Its measurements are at
+the top of the phone block in `scene.css`.
+
+On a computer, the two magnifier buttons beside the sound toggle (or the `+`
+and `-` keys) zoom in on the console in three steps: the whole console, a
+close-up of the lens, then the screen filling the window. Each step is one
+`[data-zoom]` rule in `scene.css` that sets `--console-w`.
+
+Star Shelf draws the books in `src/data/reading.json`. To refresh it, export
+your library from Goodreads and run
+`npm run reading:import -- path/to/export.csv`. It keeps the finished books of
+the last three calendar years and never copies reviews or notes. To leave a
+book out, add its Goodreads id to `exclude` in that file and run the import
+again.
+
+The console is laid out in one 1000 by 600 space. The shell drawing in
+`Console.astro` uses those units and the buttons in `scene.css` use the same
+numbers as percentages, so a change to the outline means re-seating both.
 
 ## Content and routes
+
+The console reads the `blog`, `projects` and `skills` collections. The
+`app-library` and `skill-library` records are kept but have no pages.
 
 Astro content collections live in:
 

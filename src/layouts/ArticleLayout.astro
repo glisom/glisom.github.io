@@ -83,13 +83,6 @@ const hasArticleContext = post.data.tags.length > 0 || Boolean(relatedProject);
   description={post.data.summary}
   canonicalPath={post.data.canonicalPath}
   activeCollection="blog"
-  railContext={{
-    kind: 'article',
-    title: post.data.title,
-    date: publishedDate,
-    postKind: post.data.kind,
-    minutes,
-  }}
   socialImage={post.data.socialImage}
   pageType="article"
   publishedAt={post.data.publishedAt}
@@ -162,4 +155,18 @@ const hasArticleContext = post.data.tags.length > 0 || Boolean(relatedProject);
       </div>
     </section>
   </div>
+  <script is:inline>
+    // A table wider than the page scrolls sideways. Keyboard users can only
+    // scroll it once it can take focus.
+    (() => {
+      const mark = () => {
+        for (const table of document.querySelectorAll('.prose table')) {
+          if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+          else table.removeAttribute('tabindex');
+        }
+      };
+      mark();
+      window.addEventListener('resize', mark);
+    })();
+  </script>
 </BaseLayout>

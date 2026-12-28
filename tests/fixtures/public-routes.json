@@ -1,8 +1,8 @@
 {
-  "expectedArtifactCount": 37,
-  "expectedSitemapCount": 33,
+  "expectedArtifactCount": 35,
+  "expectedSitemapCount": 31,
   "groups": {
-    "core": 7,
+    "core": 5,
     "legacyPosts": 23,
     "appLibraryDetails": 0,
     "myAppDetails": 1,
@@ -25,20 +25,8 @@
       "inSitemap": true
     },
     {
-      "canonicalPath": "/app-library/",
-      "outputPath": "app-library/index.html",
-      "kind": "page",
-      "inSitemap": true
-    },
-    {
       "canonicalPath": "/projects/",
       "outputPath": "projects/index.html",
-      "kind": "page",
-      "inSitemap": true
-    },
-    {
-      "canonicalPath": "/skill-library/",
-      "outputPath": "skill-library/index.html",
       "kind": "page",
       "inSitemap": true
     },

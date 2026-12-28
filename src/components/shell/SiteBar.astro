@@ -1,0 +1,42 @@
+---
+/*
+ * The strip above every reading page. The console is the real navigation, so
+ * this only needs to say whose site it is and lead back to it.
+ */
+import { ABOUT_LINK, NAVIGATION } from '../../data/navigation';
+import { SITE } from '../../data/site';
+import type { PrimaryCollection } from '../../types/content';
+
+interface Props {
+  activeCollection?: PrimaryCollection;
+  activeAbout?: boolean;
+}
+
+const { activeCollection, activeAbout = false } = Astro.props;
+const links = [
+  ...NAVIGATION.map((item) => ({
+    ...item,
+    active: item.id === activeCollection,
+  })),
+  { ...ABOUT_LINK, active: activeAbout },
+];
+---
+
+<header class="site-bar" data-site-bar>
+  <a class="site-bar-brand" href="/" aria-label={`${SITE.name}, home`}>
+    {SITE.name}
+  </a>
+  <nav class="site-bar-nav" aria-label="Site">
+    {
+      links.map((link) => (
+        <a href={link.href} aria-current={link.active ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+  <a class="site-bar-console" href="/" data-back-to-console>
+    <span class="console-glyph" aria-hidden="true"></span>
+    Back to the console
+  </a>
+</header>

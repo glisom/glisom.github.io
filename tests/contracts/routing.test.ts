@@ -115,7 +115,6 @@ describe('buildRouteManifest', () => {
       '/2026/09/01/published-post.html',
       '/404.html',
       '/about/',
-      '/app-library/',
       '/blog/',
       '/feed.xml',
       '/listwithme/privacy/',
@@ -124,7 +123,6 @@ describe('buildRouteManifest', () => {
       '/projects/route-project/',
       '/robots.txt',
       '/sitemap.xml',
-      '/skill-library/',
       '/skills/',
     ]);
   });

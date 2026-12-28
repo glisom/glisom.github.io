@@ -1,0 +1,196 @@
+/*
+ * Turn a Goodreads library export into the small list the Star Shelf
+ * cartridge draws.
+ *
+ *   npm run reading:import -- path/to/goodreads_library_export.csv [--years 3]
+ *
+ * It keeps the books on the "read" shelf that have a finish date in the last
+ * few calendar years, and writes src/data/reading.json. Reviews and private
+ * notes are never copied. To leave a book out, add its Goodreads id to the
+ * "exclude" list in that file; the list survives the next import.
+ */
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const OUTPUT = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../src/data/reading.json',
+);
+
+/**
+ * @typedef {object} Book
+ * @property {string} id Its Goodreads id.
+ * @property {string} title
+ * @property {string} [series]
+ * @property {number} [number] Its place in the series.
+ * @property {string} author
+ * @property {number} pages
+ * @property {number} rating Out of 5; 0 means not rated.
+ * @property {string} read The day it was finished, as YYYY-MM-DD.
+ * @property {number} published The year it first came out.
+ */
+
+/**
+ * Parse CSV with quoted fields, doubled quotes and line breaks inside quotes.
+ * @param {string} text
+ * @returns {Record<string, string>[]} One object per row, keyed by the header.
+ */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') quoted = false;
+      else field += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ',') {
+      row.push(field);
+      field = '';
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      field = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else field += char;
+  }
+  if (field !== '' || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  const [header = [], ...records] = rows;
+  return records.map((record) =>
+    Object.fromEntries(header.map((name, i) => [name, record[i] ?? ''])),
+  );
+}
+
+/** @param {string} text */
+const tidy = (text) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * "The Waste Lands (Dark Tower, #3)" is a title, a series and a number.
+ * @param {string} raw
+ * @returns {{ title: string, series?: string, number?: number }}
+ */
+export function splitTitle(raw) {
+  const full = tidy(raw);
+  const match = /^(.*?)\s*\(([^()]+?),?\s+#(\d+(?:\.\d+)?)\)$/.exec(full);
+  let title = match ? match[1] : full;
+  // A long subtitle is dropped; a short one is part of the name.
+  for (const mark of [': ', ' - '])
+    if (title.length > 44 && title.includes(mark))
+      title = title.slice(0, title.indexOf(mark));
+  return match
+    ? { title, series: match[2].trim(), number: Number(match[3]) }
+    : { title };
+}
+
+/**
+ * Two spellings of one series ("Dark Tower", "The Dark Tower") share a key.
+ * @param {string} name
+ */
+export function seriesKey(name) {
+  return name
+    .toLowerCase()
+    .replace(/^the /, '')
+    .replace(/^star wars: /, '')
+    .replace(/ (saga|series|trilogy)$/, '');
+}
+
+/**
+ * The finished books of the last few calendar years, oldest first.
+ * @param {Record<string, string>[]} records Rows of the export.
+ * @param {{ years?: number, exclude?: string[] }} [options]
+ * @returns {Book[]}
+ */
+export function toBooks(records, { years = 3, exclude = [] } = {}) {
+  const read = records
+    .filter((record) => record['Exclusive Shelf'] === 'read')
+    .filter((record) => /^\d{4}\/\d{2}\/\d{2}$/.test(record['Date Read']))
+    .filter((record) => !exclude.includes(record['Book Id']));
+  if (!read.length) return [];
+  const lastYear = Math.max(
+    ...read.map((record) => Number(record['Date Read'].slice(0, 4))),
+  );
+  const firstYear = lastYear - years + 1;
+
+  const books = read
+    .filter((record) => Number(record['Date Read'].slice(0, 4)) >= firstYear)
+    .map((record) => ({
+      id: record['Book Id'],
+      ...splitTitle(record.Title),
+      author: tidy(record.Author),
+      pages: Number(record['Number of Pages']) || 0,
+      rating: Number(record['My Rating']) || 0,
+      read: record['Date Read'].replaceAll('/', '-'),
+      published:
+        Number(record['Original Publication Year']) ||
+        Number(record['Year Published']) ||
+        Number(record['Date Read'].slice(0, 4)),
+    }))
+    .sort(
+      (a, b) =>
+        a.read.localeCompare(b.read) ||
+        (a.number ?? 0) - (b.number ?? 0) ||
+        a.title.localeCompare(b.title),
+    );
+
+  // Every book in a series carries the same name: the fullest one in use.
+  const names = new Map();
+  for (const { series } of books) {
+    if (!series) continue;
+    const key = seriesKey(series);
+    if ((names.get(key)?.length ?? 0) < series.length) names.set(key, series);
+  }
+  return books.map(({ id, title, series, number, ...rest }) => ({
+    id,
+    title,
+    ...(series ? { series: names.get(seriesKey(series)), number } : {}),
+    ...rest,
+  }));
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const source = args.find((arg) => !arg.startsWith('--'));
+  if (!source) {
+    console.error(
+      'Usage: npm run reading:import -- <goodreads export.csv> [--years 3]',
+    );
+    process.exit(1);
+  }
+  const yearsAt = args.indexOf('--years');
+  const years = yearsAt >= 0 ? Number(args[yearsAt + 1]) : 3;
+  if (!Number.isInteger(years) || years < 1) {
+    console.error('--years needs a whole number of 1 or more');
+    process.exit(1);
+  }
+
+  let exclude = [];
+  try {
+    exclude = JSON.parse(await readFile(OUTPUT, 'utf8')).exclude ?? [];
+  } catch {
+    // First import: there is no list to keep.
+  }
+  const csv = (await readFile(source, 'utf8')).replace(/^\uFEFF/, '');
+  const books = toBooks(parseCsv(csv), { years, exclude });
+  if (!books.length) {
+    console.error(`No read books with a finish date in ${source}`);
+    process.exit(1);
+  }
+  await writeFile(OUTPUT, `${JSON.stringify({ exclude, books }, null, 2)}\n`);
+  const pages = books.reduce((sum, book) => sum + book.pages, 0);
+  console.log(
+    `Wrote ${books.length} books (${pages.toLocaleString('en-US')} pages), ` +
+      `${books[0].read} to ${books.at(-1).read}, to src/data/reading.json`,
+  );
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

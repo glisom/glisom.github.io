@@ -12,9 +12,11 @@
   },
   "newRoutes": [
     "/blog/",
-    "/app-library/",
-    "/skill-library/",
     "/skills/"
+  ],
+  "retiredRoutes": [
+    "/app-library/",
+    "/skill-library/"
   ],
   "discovery": {
     "/feed.xml": {

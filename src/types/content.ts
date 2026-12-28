@@ -14,25 +14,6 @@ export interface RouteContract {
   inSitemap: boolean;
 }
 
-export type RailContext =
-  | { kind: 'home' }
-  | { kind: 'index'; count: number; updatedAt?: string }
-  | {
-      kind: 'article';
-      title: string;
-      date: string;
-      postKind: string;
-      minutes: number;
-    }
-  | {
-      kind: 'detail';
-      title: string;
-      ownership: 'made' | 'used';
-      status?: string;
-      reviewedAt?: string;
-    }
-  | { kind: 'utility'; title: string; parent?: string };
-
 export interface ResolvedRelationship extends RelationshipRef {
   title: string;
   summary: string;
@@ -46,7 +27,6 @@ export interface BaseLayoutProps {
   canonicalOverride?: string;
   activeCollection?: PrimaryCollection;
   activeAbout?: boolean;
-  railContext: RailContext;
   socialImage?: string;
   pageType?: 'website' | 'article';
   publishedAt?: string;

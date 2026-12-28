@@ -10,6 +10,7 @@ import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadSourceGraph } from '../../scripts/lib/source-graph';
 import { resolveLocalImage } from '../../src/lib/media';
+import { readPageCss } from '../helpers/built-styles';
 import type {
   ActionLink,
   ContentGraph,
@@ -192,17 +193,9 @@ beforeAll(async () => {
     detailPages.set(pathname, load(html));
   }
 
-  const listWithMe = detail('/listwithme/');
-  const stylesheetPaths = listWithMe('link[rel="stylesheet"]')
-    .map((_, node) => listWithMe(node).attr('href'))
-    .get()
-    .filter((href): href is string => Boolean(href?.startsWith('/')));
-  const styles = await Promise.all(
-    stylesheetPaths.map((href) =>
-      readFile(join(distRoot, href.slice(1)), 'utf8'),
-    ),
+  detailStyles = postcss.parse(
+    await readPageCss(distRoot, detail('/listwithme/')),
   );
-  detailStyles = postcss.parse(styles.join('\n'));
 }, 60_000);
 
 describe('detail route family', () => {
@@ -564,7 +557,7 @@ describe('detail component guards and responsive contract', () => {
     ).toBe('start');
   });
 
-  it('keeps quiet metadata AA-readable against the shared dark surface', () => {
+  it('keeps quiet metadata AA-readable against the shared paper surface', () => {
     const tokens = declarations(':root');
     expect(
       contrastRatio(tokens['--muted'], tokens['--paper']),

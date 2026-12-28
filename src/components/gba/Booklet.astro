@@ -1,0 +1,254 @@
+---
+/*
+ * Everything the cartridges show, as an ordinary document. It is what search
+ * engines, screen readers and anyone without JavaScript read, and it doubles
+ * as the manual for people who would rather not play for their links.
+ */
+import { NOW_ITEMS } from '../../data/now';
+import reading from '../../data/reading.json';
+import { SOCIAL_LINKS } from '../../data/social';
+import {
+  comparePostsNewestFirst,
+  formatPublicDate,
+} from '../../lib/content/date';
+import type { ContentGraph } from '../../types/content';
+
+interface Props {
+  graph: ContentGraph;
+}
+
+const { graph } = Astro.props;
+const byOrder = (
+  a: { id: string; data: { displayOrder?: number } },
+  b: { id: string; data: { displayOrder?: number } },
+) =>
+  Number(a.data.displayOrder ?? 99) - Number(b.data.displayOrder ?? 99) ||
+  a.id.localeCompare(b.id);
+
+const posts = graph.blog
+  .filter((record) => !record.data.draft && record.data.hasDetailPage)
+  .toSorted(comparePostsNewestFirst);
+const apps = graph.projects
+  .filter((record) => !record.data.draft)
+  .toSorted(byOrder);
+const skills = graph.skills
+  .filter((record) => !record.data.draft)
+  .toSorted(byOrder);
+const external = (href: string) => href.startsWith('http');
+
+// Newest first, a year at a time.
+const books = reading.books.toReversed();
+const readingYears = [...new Set(books.map((book) => book.read.slice(0, 4)))];
+const pages = books.reduce((sum, book) => sum + book.pages, 0);
+const count = (value: number) => value.toLocaleString('en-US');
+---
+
+<details class="booklet" id="booklet" data-booklet>
+  <summary>
+    <span class="when-closed">
+      Instruction booklet
+      <small>The whole site as a plain list</small>
+    </span>
+    <span class="when-open">Close the booklet</span>
+  </summary>
+
+  <div class="booklet-pages">
+    <h2>Instruction booklet</h2>
+    <p>
+      This site is a handheld console, and each cartridge is one part of it.
+      Everything the cartridges hold is also listed here, so you never have to
+      play for a link.
+    </p>
+
+    <h3>How to play</h3>
+    <p>
+      Click a cartridge to load it, or drag it onto the console. Click it again
+      to eject. A connected gamepad works too.
+    </p>
+    <dl class="booklet-keys">
+      <dt>Arrow keys</dt>
+      <dd>D-pad</dd>
+      <dt>X or Space</dt>
+      <dd>A: choose, talk, hit</dd>
+      <dt>Z or Backspace</dt>
+      <dd>B: back, run</dd>
+      <dt>Enter</dt>
+      <dd>Start</dd>
+      <dt>Q and E</dt>
+      <dd>L and R: jump a year in the blog</dd>
+      <dt>Up and down in Star Shelf</dt>
+      <dd>Jump to the next series; L and R jump a year</dd>
+      <dt>Esc</dt>
+      <dd>Eject the cartridge</dd>
+      <dt>+ and -</dt>
+      <dd>Zoom in on the screen and back out, on a computer</dd>
+    </dl>
+
+    <h3 id="booklet-about">About Grant</h3>
+    <p>
+      I’m a software engineer in Kansas City, Missouri. I build AI agents at
+      Limelight, run Groundwork AI, and make apps and tools of my own. This is
+      where I share what I’m building and what I’m learning along the way.
+    </p>
+    <p>
+      I taught myself to code at 16 and started a freelancing business with some
+      of my friends while studying at the University of Kansas. At Cerner, I
+      built patient-facing mobile apps and worked with Apple on early HealthKit
+      integrations. I later became Head of Engineering at Illuminate, where our
+      clinical AI helped care teams find missed findings in radiology reports.
+    </p>
+    <p>
+      At RealWork, I built a mobile platform that reached more than 1,000
+      customers in its first year, then led the engineering team and development
+      of an AI voice agent for home-service businesses. Today, I’m the Founding
+      AI Engineer at Limelight, building agents that can handle real customer
+      workflows reliably.
+    </p>
+    <p>
+      Outside of software, I’m a dad and a tennis player. I’m also a watch
+      collector and coffee snob, like all dads in their 30s.
+    </p>
+    <ul>
+      {
+        NOW_ITEMS.map((item) => (
+          <li>
+            {item.eyebrow} right now: {item.title}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 id="booklet-blog">Blog</h3>
+    <ul>
+      {
+        posts.map((post) => (
+          <li>
+            <a href={post.data.canonicalPath}>{post.data.title}</a>{' '}
+            <time datetime={post.data.publishedAt}>
+              {formatPublicDate(post.data.publishedAt)}
+            </time>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 id="booklet-apps">Apps</h3>
+    <ul>
+      {
+        apps.map((app) => (
+          <li>
+            <strong>{app.data.title}</strong>
+            <small>
+              {' '}
+              {app.data.platform}, {app.data.status.toLowerCase()}
+            </small>
+            <br />
+            {app.data.summary}
+            <br />
+            {app.data.links.map((link, index) => (
+              <>
+                {index > 0 && ' / '}
+                <a
+                  href={link.href}
+                  target={external(link.href) ? '_blank' : undefined}
+                  rel={external(link.href) ? 'noopener' : undefined}
+                >
+                  {link.label}
+                </a>
+              </>
+            ))}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 id="booklet-skills">AI skills</h3>
+    <p>
+      Reusable instructions I wrote for AI coding tools. The public ones are on
+      GitHub.
+    </p>
+    <ul>
+      {
+        skills.map((skill) => {
+          const href =
+            skill.data.visibility === 'public'
+              ? skill.data.links.find((link) =>
+                  link.href.startsWith('https://'),
+                )?.href
+              : undefined;
+          return (
+            <li>
+              {href ? (
+                <a href={href} target="_blank" rel="noopener">
+                  {skill.data.title}
+                </a>
+              ) : (
+                <strong>{skill.data.title}</strong>
+              )}
+              {!href && <small> private</small>}
+              <br />
+              {skill.data.summary}
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <h3 id="booklet-reading">Reading</h3>
+    <p>
+      The {books.length} books I finished in the last {readingYears.length} years,
+      {count(pages)} pages in all, newest first. The Star Shelf cartridge draws them
+      as a night sky. Each title opens its page on Goodreads.
+    </p>
+    {
+      readingYears.map((year) => (
+        <>
+          <h4>{year}</h4>
+          <ul>
+            {books
+              .filter((book) => book.read.startsWith(year))
+              .map((book) => (
+                <li>
+                  <a
+                    href={`https://www.goodreads.com/book/show/${book.id}`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {book.title}
+                  </a>{' '}
+                  by {book.author}
+                  <small>
+                    {' '}
+                    {'series' in book && `${book.series} ${book.number}. `}
+                    Finished{' '}
+                    <time datetime={book.read}>
+                      {formatPublicDate(book.read)}
+                    </time>
+                    . {count(book.pages)} pages.{' '}
+                    {book.rating ? `Rated ${book.rating} of 5.` : 'Not rated.'}
+                  </small>
+                </li>
+              ))}
+          </ul>
+        </>
+      ))
+    }
+
+    <h3 id="booklet-contact">Contact</h3>
+    <ul>
+      {
+        SOCIAL_LINKS.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target={external(link.href) ? '_blank' : undefined}
+              rel={external(link.href) ? 'noopener' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</details>

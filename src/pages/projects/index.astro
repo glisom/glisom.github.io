@@ -1,32 +1,10 @@
 ---
-import AppEvidenceGrid from '../../components/index/AppEvidenceGrid.astro';
-import { COLLECTIONS } from '../../data/collections';
-import CollectionIndexLayout from '../../layouts/CollectionIndexLayout.astro';
-import { assertValidContentGraph } from '../../lib/content/graph';
-import { loadContentGraph } from '../../lib/content/load';
-
-const graph = await loadContentGraph();
-assertValidContentGraph(graph);
-const records = graph.projects
-  .filter((record) => !record.data.draft)
-  .toSorted(
-    (a, b) =>
-      Number(a.data.displayOrder) - Number(b.data.displayOrder) ||
-      a.data.title.localeCompare(b.data.title),
-  );
-const copy = COLLECTIONS.projects;
+import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 ---
 
-<CollectionIndexLayout
-  collection="projects"
-  count={records.length}
-  updatedAt={records
-    .map(({ data }) => data.updatedAt ?? data.reviewedAt)
-    .filter((date): date is string => Boolean(date))
-    .sort()
-    .at(-1)}
-  title={copy.title}
-  description={copy.description}
->
-  <AppEvidenceGrid {records} />
-</CollectionIndexLayout>
+<ConsoleLayout
+  title="App Arcade: My apps | Grant Isom"
+  description="Apps and libraries Grant Isom has built, with links to try them: Math Run, ListWithMe, Hermes, HealthQL and more."
+  canonicalPath="/projects/"
+  boot="arcade"
+/>

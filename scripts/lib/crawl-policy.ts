@@ -3,6 +3,7 @@ export type CrawlPolicy =
   | { path: string; mode: 'legal-parity'; fixtureKey: 'support' | 'privacy' }
   | { path: string; mode: 'redesigned-existing' }
   | { path: string; mode: 'new-route' }
+  | { path: string; mode: 'retired-route' }
   | {
       path: string;
       mode: 'discovery';
@@ -54,6 +55,8 @@ interface PolicyGroups {
   redesignedExisting: string[];
   legalParity: Record<string, 'support' | 'privacy'>;
   newRoutes: string[];
+  /** Paths the site used to serve and now answers with the not-found page. */
+  retiredRoutes: string[];
   discovery: Record<
     string,
     { baselineStatus: 200 | 404; expectedContentType: string }
@@ -228,6 +231,14 @@ export function buildCrawlPolicies(
     );
   }
 
+  for (const path of config.groups.retiredRoutes) {
+    if (routePaths.has(path)) {
+      throw new Error(`Retired policy path is still a route: ${path}`);
+    }
+    if (policies.has(path)) throw new Error(`Duplicate policy path: ${path}`);
+    policies.set(path, { path, mode: 'retired-route' });
+  }
+
   for (const asset of assets) {
     if (routePaths.has(asset.path) || policies.has(asset.path)) {
       throw new Error(`Duplicate policy path: ${asset.path}`);
@@ -248,9 +259,11 @@ export function buildCrawlPolicies(
           },
     );
   }
-  if (policies.size !== routes.length + assets.length) {
+  const expectedCount =
+    routes.length + config.groups.retiredRoutes.length + assets.length;
+  if (policies.size !== expectedCount) {
     throw new Error(
-      `Expected ${routes.length + assets.length} unique policies, received ${policies.size}`,
+      `Expected ${expectedCount} unique policies, received ${policies.size}`,
     );
   }
   return [...policies.values()].toSorted((left, right) =>
@@ -589,6 +602,9 @@ export function compareCrawls(
       requireStatus(after, 200, 'candidate');
       requireHtml(after, 'candidate');
       requireCandidateCanonical();
+    } else if (policy.mode === 'retired-route') {
+      requireStatus(after, 404, 'candidate');
+      requireHtml(after, 'candidate');
     } else if (policy.mode === 'discovery') {
       requireStatus(before, policy.baselineStatus, 'baseline');
       requireStatus(after, 200, 'candidate');

@@ -375,8 +375,15 @@ async function fixturePaths() {
       'utf8',
     ),
   );
+  const policyFixture = JSON.parse(
+    await readFile(
+      new URL('../tests/fixtures/crawl-policies.json', import.meta.url),
+      'utf8',
+    ),
+  );
   return [
     ...routeFixture.routes.map(({ canonicalPath }) => canonicalPath),
+    ...policyFixture.retiredRoutes,
     ...assetFixture.assets.map(({ path }) => path),
   ];
 }

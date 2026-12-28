@@ -1,5 +1,6 @@
 import mdx from '@astrojs/mdx';
 import { defineConfig } from 'astro/config';
+import publicDirectoryIndexes from './src/lib/dev/public-directory-indexes.ts';
 import preservedHeadingIds from './src/lib/markdown/preserved-heading-ids.ts';
 
 export default defineConfig({
@@ -11,5 +12,5 @@ export default defineConfig({
     remarkPlugins: [preservedHeadingIds],
     shikiConfig: { theme: 'css-variables' },
   },
-  integrations: [mdx()],
+  integrations: [mdx(), publicDirectoryIndexes()],
 });

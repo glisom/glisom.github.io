@@ -1,23 +1,39 @@
+/*
+ * One palette for the whole site: the console page and the booklet-style
+ * reading pages (posts, app pages, legal).
+ */
 :root {
-  color-scheme: dark;
-  --paper: #171819;
-  --paper-bright: #202224;
-  --ink: #eeede9;
-  --muted: #a5a7aa;
-  --line: #333638;
-  --line-dark: #464a4d;
-  --blue: #9aafff;
-  --blue-dark: #b6c5ff;
-  --lime: #cedb95;
-  --black: #111214;
-  --rail-wide: 250px;
-  --rail-compact: 210px;
+  color-scheme: light;
+
+  /* The desk and the console */
+  --sun: #ffc93c;
+  --sun-deep: #f2b01e;
+  --indigo: #5a4fb0;
+
+  /* Reading pages: a white booklet page with indigo ink */
+  --paper: #fffdf6;
+  --paper-bright: #f6f2e4;
+  --ink: #1b1640;
+  --muted: #5b5778;
+  --line: #e6e0cd;
+  --line-dark: #c9c2ab;
+  --blue: #5a4fb0;
+  --blue-dark: #3e3580;
+  --lime: #ffc93c;
+  --black: #1b1640;
+  --accent-surface: #5a4fb0;
+  --accent-surface-hover: #4a40a0;
+
   --mobile-header: 62px;
-  --accent-surface: #344b9b;
-  --accent-surface-hover: #354e9c;
-  --radius: 14px;
-  --utility-small: 0.625rem;
+  --radius: 10px;
+  --utility-small: 0.6875rem;
   --utility: 0.75rem;
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --font-brand: 'Kanit', 'Arial Black', 'Helvetica Neue', sans-serif;
+  --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+  --font-lcd: 'Jersey 10', 'Pixelify Sans', 'Courier New', monospace;
+  --font-body:
+    'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sans: var(--font-body);
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 }

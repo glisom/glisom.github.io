@@ -1,4 +1,12 @@
-import { access, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  access,
+  cp,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,8 +34,51 @@ async function exists(path: string): Promise<boolean> {
 }
 
 describe('built-site release contract', () => {
+  it("ships Math Run's own pages exactly as written, outside the console", async () => {
+    // The App Store listing points at these three addresses.
+    const pages = [
+      'math-run/index.html',
+      'math-run/privacy/index.html',
+      'math-run/support/index.html',
+    ];
+    const shipped = (
+      await readdir(file('public/math-run'), { recursive: true })
+    ).filter((name) => /\.[a-z0-9]+$/i.test(name));
+    for (const page of pages)
+      expect(shipped, page).toContain(page.replace('math-run/', ''));
+
+    for (const name of shipped)
+      expect(
+        await sha256File(file(`dist/math-run/${name}`)),
+        `dist/math-run/${name}`,
+      ).toBe(await sha256File(file(`public/math-run/${name}`)));
+
+    for (const page of pages) {
+      const html = await readFile(file(`dist/${page}`), 'utf8');
+      expect(html, page).toMatch(/<title>Math Run[^<]*<\/title>/);
+      expect(html, page).not.toMatch(/data-grant-boy|gba-data|scene-top/);
+      // Every local link and asset the page names is in the build.
+      const folder = new URL(page, 'https://grantisom.com/');
+      const targets = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)]
+        .map(([, target]) => new URL(target!, folder))
+        .filter(
+          ({ protocol, hostname, pathname }) =>
+            protocol === 'https:' &&
+            hostname === 'grantisom.com' &&
+            pathname.startsWith('/math-run/'),
+        );
+      expect(targets.length, page).toBeGreaterThan(3);
+      for (const { pathname } of targets) {
+        const built = pathname.endsWith('/')
+          ? `dist${pathname}index.html`
+          : `dist${pathname}`;
+        expect(await exists(built), `${page} -> ${pathname}`).toBe(true);
+      }
+    }
+  });
+
   it('catches missing routes, compatibility bytes, or broken rendered HTML', async () => {
-    expect(routeManifest).toHaveLength(37);
+    expect(routeManifest).toHaveLength(35);
     await expect(
       assertDistContract(dist, routeManifest),
     ).resolves.toBeUndefined();

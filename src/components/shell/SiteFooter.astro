@@ -4,10 +4,7 @@ import { SOCIAL_LINKS } from '../../data/social';
 ---
 
 <footer class="site-footer">
-  <div>
-    <p>{SITE.footerLine}</p>
-    <p class="footer-location">{SITE.locationLine}</p>
-  </div>
+  <p>{SITE.name}, {SITE.locationLine}</p>
   <nav class="footer-socials" aria-label="Social links">
     {SOCIAL_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>

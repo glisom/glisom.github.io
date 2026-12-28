@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { isConsolePath, openConsole } from './console-helpers';
 import { expect, test } from './fixtures';
 
 const fixture = JSON.parse(
@@ -11,42 +13,64 @@ const paths = fixture.routes
   .filter((route) => route.outputPath.endsWith('.html'))
   .map((route) => route.canonicalPath);
 
-for (const path of paths) {
-  test(`centered shell geometry and utility typography hold on ${path}`, async ({
+function fitsWidth(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth,
+  );
+}
+
+for (const path of paths.filter(isConsolePath)) {
+  test(`the console and its shelf fit the viewport on ${path}`, async ({
+    page,
+  }) => {
+    await openConsole(page, path);
+    const viewport = page.viewportSize()!;
+
+    for (const selector of ['[data-gba]', '[data-screen]', '.shelf']) {
+      const box = (await page.locator(selector).boundingBox())!;
+      expect(box.x, `${selector} left edge`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${selector} right edge`).toBeLessThanOrEqual(
+        viewport.width,
+      );
+    }
+    // The screen is what the page is for, so it never starts below the fold.
+    const screen = (await page.locator('[data-screen]').boundingBox())!;
+    expect(screen.y).toBeGreaterThanOrEqual(0);
+    expect(screen.y + screen.height).toBeLessThanOrEqual(viewport.height);
+    // The LCD is drawn at 240 by 160 and scaled to its bezel.
+    expect(screen.width / screen.height).toBeCloseTo(240 / 160, 1);
+
+    await expect(page.locator('[data-site-bar]')).toHaveCount(0);
+    await expect(page.locator('details[data-booklet] > summary')).toBeVisible();
+    expect(await fitsWidth(page)).toBe(true);
+  });
+}
+
+for (const path of paths.filter((path) => !isConsolePath(path))) {
+  test(`centered reading geometry and utility typography hold on ${path}`, async ({
     page,
   }) => {
     await page.goto(path);
-    const viewport = page.viewportSize()!;
-    if (path !== '/') {
-      const content = page.locator(
-        '.collection-index, .article-page, .detail-page, .utility-page',
-      );
-      expect((await content.boundingBox())!.width).toBeLessThanOrEqual(720);
-      expect(
-        await page
-          .locator('h1')
-          .evaluate((node) => parseFloat(getComputedStyle(node).fontSize)),
-      ).toBeLessThanOrEqual(36);
-    }
-    const header = page.locator('.identity-rail');
-    if (viewport.width > 820) {
-      await expect(header).toBeVisible();
-      const box = await header.boundingBox();
-      const main = await page.locator('.site-frame').boundingBox();
-      expect(box!.width).toBeLessThanOrEqual(1120);
-      expect(Math.abs(box!.x - main!.x)).toBeLessThanOrEqual(1);
-      expect(main!.y).toBeGreaterThanOrEqual(box!.y + box!.height);
-    } else {
-      await expect(header).toBeHidden();
-      await expect(page.locator('.mobile-header')).toBeVisible();
-    }
+    const content = page.locator('.article-page, .detail-page, .utility-page');
+    expect((await content.boundingBox())!.width).toBeLessThanOrEqual(720);
     expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
+      await page
+        .locator('h1')
+        .evaluate((node) => parseFloat(getComputedStyle(node).fontSize)),
+    ).toBeLessThanOrEqual(36);
+
+    const header = page.locator('header[data-site-bar]');
+    await expect(header).toBeVisible();
+    const box = (await header.boundingBox())!;
+    const frame = (await page.locator('.site-frame').boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(1120);
+    expect(Math.abs(box.x - frame.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.width - frame.width)).toBeLessThanOrEqual(1);
+    expect(frame.y).toBeGreaterThanOrEqual(box.y + box.height);
+
+    expect(await fitsWidth(page)).toBe(true);
     expect(
       await page.locator('[data-utility-label]').evaluateAll((nodes) =>
         nodes
@@ -60,13 +84,11 @@ for (const path of paths) {
   });
 }
 
-test('mobile navigation, primary keyboard focus, and article TOC expand', async ({
+test('phone primary action takes keyboard focus and the article TOC expands', async ({
   page,
 }) => {
   test.skip(test.info().project.name !== 'phone');
   await page.goto('/listwithme/');
-  await page.locator('details.mobile-nav > summary').click();
-  await expect(page.locator('details.mobile-nav')).toHaveAttribute('open', '');
   const primary = page.locator('[data-action-role="primary"]');
   await primary.focus();
   await expect(primary).toBeFocused();
@@ -78,22 +100,19 @@ test('mobile navigation, primary keyboard focus, and article TOC expand', async 
 
 for (const [family, path] of [
   ['Article', '/2026/02/24/listwithme-returns.html'],
-  ['Index', '/blog/'],
   ['Detail', '/listwithme/'],
 ] as const) {
   test(`900px ${family} uses compact semantic flow`, async ({ page }) => {
     test.skip(test.info().project.name !== 'mid-layout');
     await page.goto(path);
-    await expect(page.locator('.identity-rail')).toBeVisible();
-    await expect(page.locator('.mobile-header')).toBeHidden();
+    await expect(page.locator('header[data-site-bar]')).toBeVisible();
     expect(
       await page
-        .locator('.identity-rail')
+        .locator('header[data-site-bar]')
         .evaluate((node) => node.getBoundingClientRect().width),
     ).toBe(852);
     const mastheadSelector = {
       Article: '.article-masthead',
-      Index: '.collection-masthead',
       Detail: '.dossier-head',
     }[family];
     const mastheadGrid = await page
@@ -131,12 +150,6 @@ for (const [family, path] of [
           .evaluate((node) => getComputedStyle(node).position),
       ).not.toBe('sticky');
     }
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
+    expect(await fitsWidth(page)).toBe(true);
   });
 }

@@ -1,0 +1,894 @@
+{
+  "exclude": [],
+  "books": [
+    {
+      "id": "18072970",
+      "title": "Mastery",
+      "author": "Robert Greene",
+      "pages": 352,
+      "rating": 4,
+      "read": "2024-02-23",
+      "published": 2012
+    },
+    {
+      "id": "151909273",
+      "title": "Void",
+      "author": "Veronica Roth",
+      "pages": 50,
+      "rating": 5,
+      "read": "2024-02-26",
+      "published": 2023
+    },
+    {
+      "id": "151908270",
+      "title": "Falling Bodies",
+      "author": "Rebecca Roanhorse",
+      "pages": 35,
+      "rating": 4,
+      "read": "2024-02-27",
+      "published": 2023
+    },
+    {
+      "id": "151908306",
+      "title": "The Long Game",
+      "author": "Ann Leckie",
+      "pages": 30,
+      "rating": 2,
+      "read": "2024-02-27",
+      "published": 2023
+    },
+    {
+      "id": "151908136",
+      "title": "Just Out of Jupiter's Reach",
+      "author": "Nnedi Okorafor",
+      "pages": 44,
+      "rating": 0,
+      "read": "2024-03-04",
+      "published": 2023
+    },
+    {
+      "id": "151908304",
+      "title": "Slow Time Between the Stars",
+      "author": "John Scalzi",
+      "pages": 28,
+      "rating": 5,
+      "read": "2024-03-04",
+      "published": 2023
+    },
+    {
+      "id": "38900866",
+      "title": "It Doesn't Have to Be Crazy at Work",
+      "author": "Jason Fried",
+      "pages": 240,
+      "rating": 5,
+      "read": "2024-03-15",
+      "published": 2018
+    },
+    {
+      "id": "50776459",
+      "title": "Shape Up",
+      "author": "Ryan Singer",
+      "pages": 133,
+      "rating": 5,
+      "read": "2024-03-27",
+      "published": 2019
+    },
+    {
+      "id": "44334073",
+      "title": "Tools and Weapons",
+      "author": "Brad Smith",
+      "pages": 368,
+      "rating": 4,
+      "read": "2024-04-04",
+      "published": 2019
+    },
+    {
+      "id": "58451035",
+      "title": "The Sun Also Rises",
+      "author": "Ernest Hemingway",
+      "pages": 198,
+      "rating": 4,
+      "read": "2024-05-21",
+      "published": 1926
+    },
+    {
+      "id": "197773418",
+      "title": "Slow Productivity",
+      "author": "Cal Newport",
+      "pages": 244,
+      "rating": 3,
+      "read": "2024-06-10",
+      "published": 2024
+    },
+    {
+      "id": "204975731",
+      "title": "The Object",
+      "author": "Joshua T. Calvert",
+      "pages": 394,
+      "rating": 5,
+      "read": "2024-06-18",
+      "published": 2026
+    },
+    {
+      "id": "3758",
+      "title": "Casino Royale",
+      "series": "James Bond",
+      "number": 1,
+      "author": "Ian Fleming",
+      "pages": 192,
+      "rating": 5,
+      "read": "2024-06-23",
+      "published": 1953
+    },
+    {
+      "id": "43615",
+      "title": "The Gunslinger",
+      "series": "The Dark Tower",
+      "number": 1,
+      "author": "Stephen King",
+      "pages": 231,
+      "rating": 5,
+      "read": "2024-09-04",
+      "published": 1982
+    },
+    {
+      "id": "28253762",
+      "title": "The Drawing of the Three",
+      "series": "The Dark Tower",
+      "number": 2,
+      "author": "Stephen King",
+      "pages": 529,
+      "rating": 5,
+      "read": "2024-10-10",
+      "published": 1987
+    },
+    {
+      "id": "34084",
+      "title": "The Waste Lands",
+      "series": "The Dark Tower",
+      "number": 3,
+      "author": "Stephen King",
+      "pages": 422,
+      "rating": 5,
+      "read": "2024-10-29",
+      "published": 1991
+    },
+    {
+      "id": "63238428",
+      "title": "Live and Let Die",
+      "author": "Ian Fleming",
+      "pages": 280,
+      "rating": 5,
+      "read": "2024-11-12",
+      "published": 1954
+    },
+    {
+      "id": "5096",
+      "title": "Wizard and Glass",
+      "series": "The Dark Tower",
+      "number": 4,
+      "author": "Stephen King",
+      "pages": 896,
+      "rating": 5,
+      "read": "2024-11-12",
+      "published": 1997
+    },
+    {
+      "id": "39165640",
+      "title": "MAKE: Bootstrapper's Handbook",
+      "author": "Pieter Levels",
+      "pages": 194,
+      "rating": 0,
+      "read": "2024-11-13",
+      "published": 2018
+    },
+    {
+      "id": "4978",
+      "title": "Wolves of the Calla",
+      "series": "The Dark Tower",
+      "number": 5,
+      "author": "Stephen King",
+      "pages": 960,
+      "rating": 5,
+      "read": "2024-11-20",
+      "published": 2003
+    },
+    {
+      "id": "159116833",
+      "title": "Not Till We Are Lost",
+      "series": "Bobiverse",
+      "number": 5,
+      "author": "Dennis E. Taylor",
+      "pages": 12,
+      "rating": 4,
+      "read": "2024-11-27",
+      "published": 2024
+    },
+    {
+      "id": "58370715",
+      "title": "Song of Susannah",
+      "series": "The Dark Tower",
+      "number": 6,
+      "author": "Stephen King",
+      "pages": 450,
+      "rating": 5,
+      "read": "2024-12-03",
+      "published": 2004
+    },
+    {
+      "id": "58370724",
+      "title": "The Dark Tower",
+      "series": "The Dark Tower",
+      "number": 7,
+      "author": "Stephen King",
+      "pages": 740,
+      "rating": 5,
+      "read": "2024-12-12",
+      "published": 2004
+    },
+    {
+      "id": "181865445",
+      "title": "Count Zero",
+      "series": "Sprawl",
+      "number": 2,
+      "author": "William Gibson",
+      "pages": 256,
+      "rating": 3,
+      "read": "2024-12-17",
+      "published": 1986
+    },
+    {
+      "id": "217445723",
+      "title": "Temporal",
+      "author": "Julian Simpson",
+      "pages": 5,
+      "rating": 2,
+      "read": "2025-01-04",
+      "published": 2024
+    },
+    {
+      "id": "205363955",
+      "title": "Meditations for Mortals",
+      "author": "Oliver Burkeman",
+      "pages": 208,
+      "rating": 2,
+      "read": "2025-01-10",
+      "published": 2024
+    },
+    {
+      "id": "199600651",
+      "title": "Never Enough",
+      "author": "Andrew Wilkinson",
+      "pages": 288,
+      "rating": 4,
+      "read": "2025-01-16",
+      "published": 2024
+    },
+    {
+      "id": "20518872",
+      "title": "The Three-Body Problem",
+      "series": "Remembrance of Earth’s Past",
+      "number": 1,
+      "author": "Liu Cixin",
+      "pages": 472,
+      "rating": 5,
+      "read": "2025-01-30",
+      "published": 2006
+    },
+    {
+      "id": "23168817",
+      "title": "The Dark Forest",
+      "series": "Remembrance of Earth’s Past",
+      "number": 2,
+      "author": "Liu Cixin",
+      "pages": 512,
+      "rating": 5,
+      "read": "2025-02-21",
+      "published": 2008
+    },
+    {
+      "id": "58563697",
+      "title": "The Gap and the Gain",
+      "author": "Dan Sullivan",
+      "pages": 244,
+      "rating": 3,
+      "read": "2025-03-24",
+      "published": 2021
+    },
+    {
+      "id": "58502645",
+      "title": "Unlikely Animals",
+      "author": "Annie Hartnett",
+      "pages": 348,
+      "rating": 4,
+      "read": "2025-03-30",
+      "published": 2022
+    },
+    {
+      "id": "25451264",
+      "title": "Death's End",
+      "series": "Remembrance of Earth’s Past",
+      "number": 3,
+      "author": "Liu Cixin",
+      "pages": 604,
+      "rating": 3,
+      "read": "2025-03-30",
+      "published": 2010
+    },
+    {
+      "id": "221857279",
+      "title": "The Fellowship of the Ring",
+      "series": "The Lord of the Rings",
+      "number": 1,
+      "author": "J.R.R. Tolkien",
+      "pages": 432,
+      "rating": 5,
+      "read": "2025-05-03",
+      "published": 1954
+    },
+    {
+      "id": "190165394",
+      "title": "All Systems Red",
+      "series": "The Murderbot Diaries",
+      "number": 1,
+      "author": "Martha Wells",
+      "pages": 156,
+      "rating": 5,
+      "read": "2025-05-05",
+      "published": 2017
+    },
+    {
+      "id": "36223859",
+      "title": "Artificial Condition",
+      "series": "The Murderbot Diaries",
+      "number": 2,
+      "author": "Martha Wells",
+      "pages": 149,
+      "rating": 5,
+      "read": "2025-05-11",
+      "published": 2018
+    },
+    {
+      "id": "23366788",
+      "title": "When God Is Silent",
+      "author": "Luis M. Martínez",
+      "pages": 145,
+      "rating": 3,
+      "read": "2025-05-13",
+      "published": 2014
+    },
+    {
+      "id": "36153880",
+      "title": "Rogue Protocol",
+      "series": "The Murderbot Diaries",
+      "number": 3,
+      "author": "Martha Wells",
+      "pages": 158,
+      "rating": 5,
+      "read": "2025-05-13",
+      "published": 2018
+    },
+    {
+      "id": "35519109",
+      "title": "Exit Strategy",
+      "series": "The Murderbot Diaries",
+      "number": 4,
+      "author": "Martha Wells",
+      "pages": 172,
+      "rating": 5,
+      "read": "2025-05-15",
+      "published": 2018
+    },
+    {
+      "id": "53413743",
+      "title": "Fugitive Telemetry",
+      "series": "The Murderbot Diaries",
+      "number": 6,
+      "author": "Martha Wells",
+      "pages": 172,
+      "rating": 5,
+      "read": "2025-05-28",
+      "published": 2021
+    },
+    {
+      "id": "75319056",
+      "title": "System Collapse",
+      "series": "The Murderbot Diaries",
+      "number": 7,
+      "author": "Martha Wells",
+      "pages": 248,
+      "rating": 5,
+      "read": "2025-06-04",
+      "published": 2023
+    },
+    {
+      "id": "232957226",
+      "title": "Flybot",
+      "author": "Dennis E. Taylor",
+      "pages": 10,
+      "rating": 5,
+      "read": "2025-07-09",
+      "published": 2025
+    },
+    {
+      "id": "54659324",
+      "title": "Dungeon Crawler Carl",
+      "series": "Dungeon Crawler Carl",
+      "number": 1,
+      "author": "Matt Dinniman",
+      "pages": 446,
+      "rating": 0,
+      "read": "2025-07-18",
+      "published": 2020
+    },
+    {
+      "id": "56377548",
+      "title": "Carl's Doomsday Scenario",
+      "series": "Dungeon Crawler Carl",
+      "number": 2,
+      "author": "Matt Dinniman",
+      "pages": 386,
+      "rating": 5,
+      "read": "2025-07-21",
+      "published": 2021
+    },
+    {
+      "id": "57001971",
+      "title": "The Dungeon Anarchist's Cookbook",
+      "series": "Dungeon Crawler Carl",
+      "number": 3,
+      "author": "Matt Dinniman",
+      "pages": 534,
+      "rating": 5,
+      "read": "2025-07-26",
+      "published": 2021
+    },
+    {
+      "id": "57905101",
+      "title": "The Gate of the Feral Gods",
+      "series": "Dungeon Crawler Carl",
+      "number": 4,
+      "author": "Matt Dinniman",
+      "pages": 586,
+      "rating": 5,
+      "read": "2025-07-30",
+      "published": 2021
+    },
+    {
+      "id": "60233239",
+      "title": "The Butcher's Masquerade",
+      "series": "Dungeon Crawler Carl",
+      "number": 5,
+      "author": "Matt Dinniman",
+      "pages": 732,
+      "rating": 0,
+      "read": "2025-08-08",
+      "published": 2022
+    },
+    {
+      "id": "125887685",
+      "title": "The Eye of the Bedlam Bride",
+      "series": "Dungeon Crawler Carl",
+      "number": 6,
+      "author": "Matt Dinniman",
+      "pages": 694,
+      "rating": 5,
+      "read": "2025-08-14",
+      "published": 2023
+    },
+    {
+      "id": "220329192",
+      "title": "This Inevitable Ruin",
+      "series": "Dungeon Crawler Carl",
+      "number": 7,
+      "author": "Matt Dinniman",
+      "pages": 896,
+      "rating": 5,
+      "read": "2025-08-24",
+      "published": 2024
+    },
+    {
+      "id": "204208174",
+      "title": "Eluthienn: A Tale Of The Fromryr",
+      "author": "Sam Middleton",
+      "pages": 489,
+      "rating": 3,
+      "read": "2025-08-25",
+      "published": 2024
+    },
+    {
+      "id": "123224254",
+      "title": "Mistborn: The Final Empire",
+      "series": "The Mistborn Saga",
+      "number": 1,
+      "author": "Brandon Sanderson",
+      "pages": 558,
+      "rating": 5,
+      "read": "2025-09-12",
+      "published": 2006
+    },
+    {
+      "id": "223360863",
+      "title": "Discount Dan",
+      "series": "Discount Dan's Backroom Bargains",
+      "number": 1,
+      "author": "James A. Hunter",
+      "pages": 512,
+      "rating": 2,
+      "read": "2025-09-19",
+      "published": 2025
+    },
+    {
+      "id": "68429",
+      "title": "The Well of Ascension",
+      "series": "The Mistborn Saga",
+      "number": 2,
+      "author": "Brandon Sanderson",
+      "pages": 592,
+      "rating": 5,
+      "read": "2025-09-30",
+      "published": 2007
+    },
+    {
+      "id": "123224266",
+      "title": "The Hero of Ages",
+      "series": "The Mistborn Saga",
+      "number": 3,
+      "author": "Brandon Sanderson",
+      "pages": 586,
+      "rating": 5,
+      "read": "2025-10-17",
+      "published": 2008
+    },
+    {
+      "id": "16158576",
+      "title": "Expecting Better",
+      "author": "Emily Oster",
+      "pages": 336,
+      "rating": 0,
+      "read": "2025-10-19",
+      "published": 2013
+    },
+    {
+      "id": "204944666",
+      "title": "The Alloy of Law",
+      "series": "The Mistborn Saga",
+      "number": 4,
+      "author": "Brandon Sanderson",
+      "pages": 338,
+      "rating": 5,
+      "read": "2025-10-26",
+      "published": 2011
+    },
+    {
+      "id": "28274420",
+      "title": "The Running Man",
+      "author": "Richard Bachman",
+      "pages": 417,
+      "rating": 4,
+      "read": "2025-10-29",
+      "published": 1982
+    },
+    {
+      "id": "62090026",
+      "title": "'Salem's Lot",
+      "author": "Stephen King",
+      "pages": 668,
+      "rating": 5,
+      "read": "2025-11-08",
+      "published": 1975
+    },
+    {
+      "id": "222697645",
+      "title": "Project Hail Mary",
+      "author": "Andy Weir",
+      "pages": 482,
+      "rating": 3,
+      "read": "2025-11-19",
+      "published": 2021
+    },
+    {
+      "id": "24357485",
+      "title": "Shadows of Self",
+      "series": "The Mistborn Saga",
+      "number": 5,
+      "author": "Brandon Sanderson",
+      "pages": 386,
+      "rating": 5,
+      "read": "2025-12-05",
+      "published": 2015
+    },
+    {
+      "id": "18739426",
+      "title": "The Bands of Mourning",
+      "series": "The Mistborn Saga",
+      "number": 6,
+      "author": "Brandon Sanderson",
+      "pages": 455,
+      "rating": 5,
+      "read": "2025-12-10",
+      "published": 2016
+    },
+    {
+      "id": "223036350",
+      "title": "The Lost Metal",
+      "series": "The Mistborn Saga",
+      "number": 7,
+      "author": "Brandon Sanderson",
+      "pages": 514,
+      "rating": 5,
+      "read": "2025-12-17",
+      "published": 2022
+    },
+    {
+      "id": "53463056",
+      "title": "The Way of Kings",
+      "series": "The Stormlight Archive",
+      "number": 1,
+      "author": "Brandon Sanderson",
+      "pages": 1137,
+      "rating": 5,
+      "read": "2026-01-30",
+      "published": 2010
+    },
+    {
+      "id": "26181698",
+      "title": "Moms on Call Basic Baby Care 0-6 Months",
+      "author": "Laura Hunter",
+      "pages": 159,
+      "rating": 4,
+      "read": "2026-02-23",
+      "published": 2012
+    },
+    {
+      "id": "233781622",
+      "title": "Operation Bounce House",
+      "author": "Matt Dinniman",
+      "pages": 445,
+      "rating": 3,
+      "read": "2026-03-03",
+      "published": 2026
+    },
+    {
+      "id": "208033371",
+      "title": "Words of Radiance",
+      "series": "The Stormlight Archive",
+      "number": 2,
+      "author": "Brandon Sanderson",
+      "pages": 1088,
+      "rating": 5,
+      "read": "2026-04-20",
+      "published": 2014
+    },
+    {
+      "id": "239705066",
+      "title": "Between Two Fires",
+      "author": "Christopher Buehlman",
+      "pages": 433,
+      "rating": 4,
+      "read": "2026-04-27",
+      "published": 2012
+    },
+    {
+      "id": "247031753",
+      "title": "A Parade of Horribles",
+      "series": "Dungeon Crawler Carl",
+      "number": 8,
+      "author": "Matt Dinniman",
+      "pages": 784,
+      "rating": 5,
+      "read": "2026-05-17",
+      "published": 2026
+    },
+    {
+      "id": "240323872",
+      "title": "Platform Decay",
+      "series": "The Murderbot Diaries",
+      "number": 8,
+      "author": "Martha Wells",
+      "pages": 243,
+      "rating": 3,
+      "read": "2026-05-24",
+      "published": 2026
+    },
+    {
+      "id": "11980633",
+      "title": "Path of Destruction",
+      "series": "Star Wars: Darth Bane",
+      "number": 1,
+      "author": "Drew Karpyshyn",
+      "pages": 445,
+      "rating": 5,
+      "read": "2026-06-04",
+      "published": 2006
+    },
+    {
+      "id": "11930631",
+      "title": "Rule of Two",
+      "series": "Star Wars: Darth Bane",
+      "number": 2,
+      "author": "Drew Karpyshyn",
+      "pages": 343,
+      "rating": 5,
+      "read": "2026-06-08",
+      "published": 2007
+    },
+    {
+      "id": "11996348",
+      "title": "Dynasty of Evil",
+      "series": "Star Wars: Darth Bane",
+      "number": 3,
+      "author": "Drew Karpyshyn",
+      "pages": 331,
+      "rating": 5,
+      "read": "2026-06-11",
+      "published": 2009
+    },
+    {
+      "id": "11872402",
+      "title": "Darth Plagueis",
+      "author": "James Luceno",
+      "pages": 461,
+      "rating": 0,
+      "read": "2026-06-19",
+      "published": 2012
+    },
+    {
+      "id": "221857305",
+      "title": "The Two Towers",
+      "series": "The Lord of the Rings",
+      "number": 2,
+      "author": "J.R.R. Tolkien",
+      "pages": 448,
+      "rating": 5,
+      "read": "2026-06-19",
+      "published": 1954
+    },
+    {
+      "id": "18925315",
+      "title": "Mona Lisa Overdrive",
+      "series": "Sprawl",
+      "number": 3,
+      "author": "William Gibson",
+      "pages": 307,
+      "rating": 0,
+      "read": "2026-07-05",
+      "published": 1988
+    },
+    {
+      "id": "249576896",
+      "title": "The Peaceful Sleeper",
+      "author": "Chrissy Lawler",
+      "pages": 262,
+      "rating": 5,
+      "read": "2026-07-19",
+      "published": 2026
+    },
+    {
+      "id": "11097712",
+      "title": "The Caves of Steel",
+      "series": "Robot",
+      "number": 1,
+      "author": "Isaac Asimov",
+      "pages": 271,
+      "rating": 5,
+      "read": "2026-07-20",
+      "published": 1953
+    },
+    {
+      "id": "11225395",
+      "title": "The Naked Sun",
+      "series": "Robot",
+      "number": 2,
+      "author": "Isaac Asimov",
+      "pages": 271,
+      "rating": 4,
+      "read": "2026-08-04",
+      "published": 1958
+    },
+    {
+      "id": "208033237",
+      "title": "Oathbringer",
+      "series": "The Stormlight Archive",
+      "number": 3,
+      "author": "Brandon Sanderson",
+      "pages": 1242,
+      "rating": 0,
+      "read": "2026-08-04",
+      "published": 2017
+    },
+    {
+      "id": "216652963",
+      "title": "A Gentleman in Moscow",
+      "author": "Amor Towles",
+      "pages": 465,
+      "rating": 0,
+      "read": "2026-08-17",
+      "published": 2016
+    },
+    {
+      "id": "219738880",
+      "title": "The Robots of Dawn",
+      "series": "Robot",
+      "number": 3,
+      "author": "Isaac Asimov",
+      "pages": 471,
+      "rating": 5,
+      "read": "2026-08-31",
+      "published": 1983
+    },
+    {
+      "id": "38213061",
+      "title": "Leviathan Wakes",
+      "series": "The Expanse",
+      "number": 1,
+      "author": "James S.A. Corey",
+      "pages": 577,
+      "rating": 5,
+      "read": "2026-09-17",
+      "published": 2011
+    },
+    {
+      "id": "43744427",
+      "title": "The Butcher of Anderson Station",
+      "series": "The Expanse",
+      "number": 1.5,
+      "author": "James S.A. Corey",
+      "pages": 37,
+      "rating": 5,
+      "read": "2026-09-17",
+      "published": 2011
+    },
+    {
+      "id": "238227532",
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "pages": 670,
+      "rating": 3.5,
+      "read": "2026-10-10",
+      "published": 2015
+    },
+    {
+      "id": "18142735",
+      "title": "Caliban's War",
+      "series": "The Expanse",
+      "number": 2,
+      "author": "James S.A. Corey",
+      "pages": 583,
+      "rating": 5,
+      "read": "2026-10-10",
+      "published": 2012
+    },
+    {
+      "id": "18663149",
+      "title": "Abaddon's Gate",
+      "series": "The Expanse",
+      "number": 3,
+      "author": "James S.A. Corey",
+      "pages": 547,
+      "rating": 4.5,
+      "read": "2026-11-01",
+      "published": 2013
+    },
+    {
+      "id": "214151287",
+      "title": "Protocols",
+      "author": "Andrew D. Huberman",
+      "pages": 688,
+      "rating": 3,
+      "read": "2026-11-16",
+      "published": 2026
+    },
+    {
+      "id": "18886975",
+      "title": "Cibola Burn",
+      "series": "The Expanse",
+      "number": 4,
+      "author": "James S.A. Corey",
+      "pages": 593,
+      "rating": 5,
+      "read": "2026-12-02",
+      "published": 2014
+    }
+  ]
+}

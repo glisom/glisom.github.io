@@ -322,7 +322,7 @@ describe('dated article output', () => {
     expect($('link[rel="canonical"]').attr('href')).toBe(
       'https://grantisom.com/2026/02/24/listwithme-returns.html',
     );
-    expect($('nav[aria-label="Browse"] a[aria-current="page"]').text()).toBe(
+    expect($('[data-site-bar] nav a[aria-current="page"]').text().trim()).toBe(
       'Blog',
     );
     expect(normalizeText($('.article-eyebrow').text())).toBe(
@@ -551,7 +551,7 @@ describe('article reading modes', () => {
       expect(comments.attr('data-repo')).toBe('glisom/grantisom-com-comments');
       expect(comments.attr('data-issue-term')).toBe('pathname');
       expect(comments.attr('data-label')).toBe('Comment');
-      expect(comments.attr('data-theme')).toBe('github-dark');
+      expect(comments.attr('data-theme')).toBe('github-light');
       expect($('script[src="https://utteranc.es/client.js"]')).toHaveLength(0);
       expect($('script[data-comments-loader]').text()).toContain(
         'IntersectionObserver',
