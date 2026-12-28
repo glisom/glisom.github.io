@@ -1,5 +1,6 @@
 import { hero } from '../art';
 import { h } from '../dom';
+import { choose } from '../gesture';
 import {
   SKY,
   buildSky,
@@ -414,7 +415,7 @@ export function createStarShelf(): Cart {
       else if (repeat) return;
       else if (button === 'a') {
         context.sound.play('select');
-        title.click();
+        choose(title);
       } else if (button === 'b') context.quit();
       else if (button === 'start') toggleKey();
       else if (button === 'select' && !context.reducedMotion) fill();
