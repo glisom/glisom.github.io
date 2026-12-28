@@ -6,6 +6,9 @@
 
 html {
   min-width: 320px;
+  /* iOS enlarges text in wide blocks when a phone is on its side. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: 24px;

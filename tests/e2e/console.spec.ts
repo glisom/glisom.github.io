@@ -448,6 +448,54 @@ test.describe('on a 375 by 812 phone', () => {
       .toEqual(['finger down, false', 'finger up', 'link clicked, true']);
   });
 
+  test('holding a button plays instead of selecting text, and its hit area stays put', async ({
+    page,
+  }) => {
+    await openConsole(page, '/');
+    const selectable = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => getComputedStyle(element).userSelect);
+    // iOS picks the nearest selectable text, so the desk is off limits as well.
+    for (const selector of [
+      '[data-btn="a"] .cap',
+      '[data-btn="up"]',
+      '.gba-print--start',
+      '.nameplate h1',
+    ])
+      expect(await selectable(selector), selector).toBe('none');
+    // The booklet is for reading, and copying from.
+    expect(await selectable('.booklet-pages')).toBe('text');
+
+    const button = page.locator('[data-btn="a"]');
+    const cap = button.locator('.cap');
+    const resting = (await button.boundingBox())!;
+    const restingCap = (await cap.boundingBox())!;
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        {
+          x: Math.round(resting.x + resting.width / 2),
+          y: Math.round(resting.y + resting.height / 2),
+        },
+      ],
+    });
+    // Longer than a long press takes to open a menu.
+    await page.waitForTimeout(900);
+    await expect(button).toHaveClass(/is-down/);
+    expect(await page.evaluate(() => String(getSelection()))).toBe('');
+    // The cap sinks. The hole round it, which takes the press, does not move.
+    expect((await cap.boundingBox())!.y).toBeGreaterThan(restingCap.y + 1);
+    expect(await button.boundingBox()).toEqual(resting);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await expect(button).not.toHaveClass(/is-down/);
+  });
+
   test('the folding console has two equal halves, a barrel hinge and the XP name', async ({
     page,
   }) => {
@@ -505,6 +553,48 @@ test.describe('on a 375 by 812 phone', () => {
     await page.goto('/#tennis');
     await expect(page.locator('.boot-advance')).toHaveText('ADVANCE XP');
   });
+});
+
+test('the whole console stays in the window as a phone folds, opens and turns', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'phone');
+  await openConsole(page, '/');
+  const devtools = await page.context().newCDPSession(page);
+
+  // What an iPhone Duo gives a page, in Safari and from the home screen. iOS
+  // keeps the camera's strip out of the page; one case has it as an inset.
+  for (const [pose, width, height, folding, insets] of [
+    ['closed', 382, 580, true, {}],
+    ['closed, installed', 382, 678, true, { bottom: 34 }],
+    ['closed, strip as an inset', 466, 678, true, { right: 84, bottom: 34 }],
+    ['open', 951, 537, false, { bottom: 34 }],
+    ['open, installed', 867, 669, false, { bottom: 34 }],
+    ['open on its end, installed', 669, 951, true, { top: 84, bottom: 34 }],
+    ['an ordinary phone on its side', 874, 402, false, { left: 62, right: 62 }],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const safe = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
+    await devtools.send('Emulation.setSafeAreaInsetsOverride', {
+      insets: safe,
+    });
+    await expect(page.locator('.sp-hinge'), pose).toBeVisible({
+      visible: folding,
+    });
+    await expect(async () => {
+      const box = (await page.locator('.gba').boundingBox())!;
+      expect(box.y, pose).toBeGreaterThanOrEqual(safe.top);
+      expect(box.x, pose).toBeGreaterThanOrEqual(safe.left);
+      expect(box.x + box.width, pose).toBeLessThanOrEqual(width - safe.right);
+      expect(box.y + box.height, pose).toBeLessThanOrEqual(
+        height - safe.bottom,
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        pose,
+      ).toBeLessThanOrEqual(width);
+    }).toPass({ timeout: 5000 });
+  }
 });
 
 test('only the folding console is called the XP', async ({ page }) => {

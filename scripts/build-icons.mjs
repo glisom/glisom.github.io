@@ -7,6 +7,7 @@
  *                          do not take an SVG
  *   apple-touch-icon.png   the home-screen icon: the console with a cartridge
  *                          in it, 36 by 36, saved at 180 pixels
+ *   icon-540.png           the same drawing at 540 pixels, for site.webmanifest
  *
  * public/favicon.ico is not one of them. It is the old site's icon, kept byte
  * for byte with the other old files, and no page links to it.
@@ -208,6 +209,8 @@ export function toPng({ width, height, data }, { alpha = true } = {}) {
 export const TAB_SCALE = 2;
 /** 36 pixels, five times over, is the 180 an iPhone asks for. */
 export const HOME_SCALE = 5;
+/** Android wants one of at least 512. */
+export const LARGE_SCALE = 15;
 
 /** Every icon file, by the name it has in public/. */
 export function buildIcons() {
@@ -217,6 +220,7 @@ export function buildIcons() {
     'apple-touch-icon.png': toPng(toPixels(HOME, HOME_SCALE), {
       alpha: false,
     }),
+    'icon-540.png': toPng(toPixels(HOME, LARGE_SCALE), { alpha: false }),
   };
 }
 

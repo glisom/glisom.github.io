@@ -71,6 +71,10 @@ class GrantBoy {
   private readonly compact = window.matchMedia(
     '(max-width: 760px) and (orientation: portrait)',
   );
+  /** A touchscreen on its side, where the shelf is a scroll away: see scene.css. */
+  private readonly sideways = window.matchMedia(
+    '(orientation: landscape) and (max-height: 640px) and (pointer: coarse)',
+  );
   private readonly finePointer = window.matchMedia('(pointer: fine)');
 
   private power = true;
@@ -422,9 +426,10 @@ class GrantBoy {
 
     element.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
-      // On phones the shelf scrolls sideways, so a finger drag belongs to the
-      // scroll. Tapping still inserts.
-      if (event.pointerType === 'touch' && this.compact.matches) return;
+      // On phones the shelf scrolls, so a finger drag belongs to the scroll.
+      // Tapping still inserts.
+      const scrolls = this.compact.matches || this.sideways.matches;
+      if (event.pointerType === 'touch' && scrolls) return;
       pointer = event.pointerId;
       startX = lastX = event.clientX;
       startY = event.clientY;

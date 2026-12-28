@@ -8,6 +8,9 @@
 
 html {
   min-width: 320px;
+  /* iOS enlarges text in wide blocks when a phone is on its side. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .gba-body {
@@ -75,7 +78,14 @@ html {
   grid-template-rows: auto auto 1fr auto;
   justify-items: center;
   min-height: 100dvh;
-  padding: clamp(14px, 2.2vw, 28px) clamp(14px, 3vw, 40px) 18px;
+  /* The page runs under the camera and the home bar, so it steps in itself. */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  padding: calc(clamp(14px, 2.2vw, 28px) + var(--safe-t))
+    max(clamp(14px, 3vw, 40px), var(--safe-r)) calc(18px + var(--safe-b))
+    max(clamp(14px, 3vw, 40px), var(--safe-l));
   gap: clamp(8px, 1.6vh, 18px);
 }
 
@@ -275,6 +285,7 @@ html {
   rotate: var(--lean, 0deg);
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
   transition:
     rotate 0.18s ease,
@@ -434,6 +445,16 @@ html {
   width: 100%;
   aspect-ratio: 1000 / 600;
   container-type: inline-size;
+  /*
+   * A finger resting on the console is playing, so holding it there never
+   * selects anything, opens the copy menu or zooms.
+   */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  /* How far a button stands out of the shell. Its edges and shadows follow. */
+  --rise: 0.5cqw;
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
 }
 
@@ -465,6 +486,22 @@ html {
 
 .shell-stop-lo {
   stop-color: var(--shell-lo);
+}
+
+.btn-stop-hi {
+  stop-color: var(--btn-hi);
+}
+
+.btn-stop {
+  stop-color: var(--btn);
+}
+
+.btn-stop-lo {
+  stop-color: var(--btn-lo);
+}
+
+.btn-stop-edge {
+  stop-color: var(--btn-edge);
 }
 
 .shell-edge {
@@ -511,10 +548,6 @@ html {
   stroke: rgb(255 255 255 / 0.2);
   stroke-width: 2.5;
   stroke-linecap: round;
-}
-
-.shell-well {
-  fill: rgb(0 0 0 / 0.24);
 }
 
 .shell-speaker {
@@ -577,22 +610,44 @@ html {
 }
 
 .shoulder-cap {
-  fill: var(--btn);
+  fill: url('#shoulder-face');
   stroke: var(--btn-edge);
   stroke-width: 2;
   stroke-linejoin: round;
   pointer-events: fill;
 }
 
+/* Light along the rolled top edge, inside the outline. */
+.shoulder-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  opacity: 0.6;
+}
+
+/* The shadow of the body, which stands in front. */
+.shoulder-shade {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.2);
+  stroke-width: 15;
+}
+
+/* The lit lower lip of anything cut into a button. */
+.cut-light {
+  fill: var(--btn-hi);
+}
+
 .gba-shoulder text {
-  fill: var(--btn-ink);
   font-family: var(--font-brand);
   font-size: 14px;
   font-style: italic;
   font-weight: 900;
   dominant-baseline: central;
   text-anchor: middle;
-  opacity: 0.75;
+}
+
+.gba-shoulder text:not(.cut-light) {
+  fill: var(--btn-cut);
 }
 
 /* Pressed, it sinks behind the body. */
@@ -749,34 +804,74 @@ html {
   left: 8%;
   width: 13%;
   aspect-ratio: 1;
-  transition: transform 0.06s;
 }
 
-.gba-dpad::before,
-.gba-dpad::after {
-  content: '';
+.gba-dpad svg {
   position: absolute;
-  border-radius: 1cqw;
-  background: linear-gradient(var(--btn), var(--btn-lo));
-  box-shadow:
-    0 0.5cqw 0 var(--btn-edge),
-    0 0.9cqw 0.8cqw rgb(0 0 0 / 0.35);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.gba-dpad::before {
-  inset: 33% 0;
+/*
+ * The cross throws its shadow from here. A filter on the cross itself would
+ * make the browser flatten it to a picture first, and tilt that, blurred.
+ */
+.dpad-well {
+  filter: drop-shadow(
+    0 calc(var(--rise) * 0.5) calc(var(--rise) * 0.7) rgb(0 0 0 / 0.35)
+  );
 }
 
-.gba-dpad::after {
-  inset: 0 33%;
+.dpad-hole {
+  fill: #0d0a1c;
+  stroke: #0d0a1c;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  opacity: 0.58;
 }
 
-.gba-dpad i {
-  position: absolute;
-  inset: 33%;
-  z-index: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--btn-lo) 35%, var(--btn) 70%);
+.dpad-lip {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.26);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.dpad-cap {
+  transition: transform 0.12s ease-out;
+}
+
+.dpad-side {
+  fill: var(--btn-edge);
+}
+
+.dpad-side-lit {
+  fill: color-mix(in srgb, var(--btn-lo) 55%, var(--btn-edge));
+}
+
+.dpad-rim-hi {
+  fill: #fff;
+  opacity: 0.42;
+}
+
+.dpad-rim-lo {
+  fill: var(--btn-edge);
+  opacity: 0.32;
+}
+
+.dpad-arrow {
+  fill: var(--btn-cut);
+  opacity: 0.55;
+}
+
+/* The arm being pushed turns away from the light. */
+.dpad-press {
+  transform-origin: 50% 50%;
+  opacity: 0;
+  transition: opacity 0.08s;
 }
 
 .gba-dpad button {
@@ -791,15 +886,6 @@ html {
   touch-action: none;
 }
 
-.gba-dpad button::after {
-  content: '';
-  position: absolute;
-  inset: 34%;
-  background: var(--btn-ink);
-  opacity: 0.45;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-
 .gba-dpad [data-btn='up'] {
   top: 0;
   left: 33%;
@@ -810,17 +896,9 @@ html {
   left: 33%;
 }
 
-.gba-dpad [data-btn='down']::after {
-  rotate: 180deg;
-}
-
 .gba-dpad [data-btn='left'] {
   top: 33%;
   left: 0;
-}
-
-.gba-dpad [data-btn='left']::after {
-  rotate: -90deg;
 }
 
 .gba-dpad [data-btn='right'] {
@@ -828,53 +906,131 @@ html {
   right: 0;
 }
 
-.gba-dpad [data-btn='right']::after {
-  rotate: 90deg;
+/* A press rocks the cross on the ball under its middle. */
+.gba-dpad[data-lean] .dpad-cap {
+  transform: perspective(calc(var(--rise) * 80)) rotate3d(var(--axis), 12deg);
+  transition-duration: 0.04s;
+}
+
+.gba-dpad[data-lean] .dpad-press {
+  opacity: 1;
 }
 
 .gba-dpad[data-lean='up'] {
-  transform: perspective(40cqw) rotateX(14deg);
+  --axis: 1, 0, 0;
 }
 
 .gba-dpad[data-lean='down'] {
-  transform: perspective(40cqw) rotateX(-14deg);
+  --axis: -1, 0, 0;
 }
 
 .gba-dpad[data-lean='left'] {
-  transform: perspective(40cqw) rotateY(-14deg);
+  --axis: 0, -1, 0;
 }
 
 .gba-dpad[data-lean='right'] {
-  transform: perspective(40cqw) rotateY(14deg);
+  --axis: 0, 1, 0;
 }
 
-.gba-face {
+.gba-dpad[data-lean='down'] .dpad-press {
+  rotate: 180deg;
+}
+
+.gba-dpad[data-lean='left'] .dpad-press {
+  rotate: -90deg;
+}
+
+.gba-dpad[data-lean='right'] .dpad-press {
+  rotate: 90deg;
+}
+
+/*
+ * A, B, Start and Select. The button itself is the hole in the shell and never
+ * moves, so neither does the area that takes the press. The cap inside it is
+ * the plastic: a flat top with a rolled edge, standing on its own side wall.
+ */
+.gba-face,
+.gba-pill {
   position: absolute;
-  width: 6.6%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 38% 30%,
-    var(--btn-hi),
-    var(--btn) 55%,
-    var(--btn-lo)
-  );
-  box-shadow:
-    0 0.55cqw 0 var(--btn-edge),
-    0 1cqw 0.9cqw rgb(0 0 0 / 0.35);
-  color: var(--btn-ink);
-  font-family: var(--font-brand);
-  font-size: 2cqw;
-  font-style: italic;
-  font-weight: 900;
-  line-height: 1;
+  border-radius: 999px;
+  background: none;
   cursor: pointer;
   touch-action: none;
+}
+
+.gba-face {
+  width: 6.6%;
+}
+
+.gba-face::before,
+.gba-pill::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--rise) * -0.5);
+  bottom: calc(var(--rise) * -1.3);
+  border-radius: inherit;
+  background: rgb(13 10 28 / 0.58);
+  box-shadow:
+    inset 0 calc(var(--rise) * 0.3) calc(var(--rise) * 0.4) rgb(0 0 0 / 0.5),
+    0 calc(var(--rise) * 0.25) 0 rgb(255 255 255 / 0.26);
+}
+
+.cap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(
+    160deg,
+    var(--btn-hi) 6%,
+    var(--btn) 52%,
+    color-mix(in srgb, var(--btn), var(--btn-lo) 70%)
+  );
+  box-shadow:
+    inset 0 calc(var(--rise) * 0.28) calc(var(--rise) * 0.22)
+      rgb(255 255 255 / 0.75),
+    inset 0 calc(var(--rise) * -0.35) calc(var(--rise) * 0.5) var(--btn-lo),
+    inset 0 0 calc(var(--rise) * 0.7) var(--btn-lo),
+    0 calc(var(--rise) * 0.5) 0
+      color-mix(in srgb, var(--btn-lo) 55%, var(--btn-edge)),
+    0 var(--rise) 0 var(--btn-edge),
+    0 calc(var(--rise) * 1.7) calc(var(--rise) * 1.1) rgb(0 0 0 / 0.42);
   transition:
-    translate 0.05s,
-    box-shadow 0.05s;
+    translate 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    filter 0.12s ease-out;
+}
+
+/* The letter is cut in: dark walls, and light caught on the lower lip. */
+.gba-face .cap {
+  color: var(--btn-cut);
+  font-family: var(--font-brand);
+  font-size: 2.5cqw;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 max(1px, calc(var(--rise) * 0.16)) 0 var(--btn-hi);
+}
+
+/* Pushed in, the cap sits level with the shell and in its shadow. */
+.gba-face.is-down .cap,
+.gba-pill.is-down .cap {
+  translate: 0 calc(var(--rise) * 0.85);
+  filter: brightness(0.94);
+  box-shadow:
+    inset 0 calc(var(--rise) * 0.16) calc(var(--rise) * 0.2)
+      rgb(255 255 255 / 0.4),
+    inset 0 calc(var(--rise) * -0.3) calc(var(--rise) * 0.5) var(--btn-lo),
+    inset 0 0 calc(var(--rise) * 0.7) var(--btn-lo),
+    0 calc(var(--rise) * 0.08) 0
+      color-mix(in srgb, var(--btn-lo) 55%, var(--btn-edge)),
+    0 calc(var(--rise) * 0.15) 0 var(--btn-edge),
+    0 calc(var(--rise) * 0.3) calc(var(--rise) * 0.3) rgb(0 0 0 / 0.42);
+  transition-duration: 0.03s;
 }
 
 .gba-face--a {
@@ -887,28 +1043,9 @@ html {
   left: 78.1%;
 }
 
-.gba-face.is-down,
-.gba-pill.is-down {
-  translate: 0 0.45cqw;
-  box-shadow:
-    0 0.1cqw 0 var(--btn-edge),
-    0 0.3cqw 0.4cqw rgb(0 0 0 / 0.35);
-}
-
 .gba-pill {
-  position: absolute;
+  --rise: 0.36cqw;
   width: 2.6%;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(var(--btn), var(--btn-lo));
-  box-shadow:
-    0 0.4cqw 0 var(--btn-edge),
-    0 0.7cqw 0.6cqw rgb(0 0 0 / 0.3);
-  cursor: pointer;
-  touch-action: none;
-  transition: translate 0.05s;
 }
 
 .gba-pill--start {
@@ -930,9 +1067,12 @@ html {
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.32);
-  box-shadow: inset 0 0.25cqw 0.3cqw rgb(0 0 0 / 0.4);
+  background: rgb(13 10 28 / 0.6);
+  box-shadow:
+    inset 0 0.25cqw 0.3cqw rgb(0 0 0 / 0.5),
+    0 calc(var(--rise) * 0.25) 0 rgb(255 255 255 / 0.26);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .gba-power::after {
@@ -943,7 +1083,19 @@ html {
   left: 52%;
   width: 44%;
   border-radius: 999px;
-  background: linear-gradient(var(--btn), var(--btn-lo));
+  /* Ridges across the middle, for the thumb. */
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--btn-edge) 0 14%,
+        var(--btn-hi) 14% 24%,
+        transparent 24% 38%
+      )
+      50% 50% / 42% 52% no-repeat,
+    linear-gradient(var(--btn-hi), var(--btn) 40%, var(--btn-lo));
+  box-shadow:
+    inset 0 calc(var(--rise) * 0.14) 0 rgb(255 255 255 / 0.6),
+    0 calc(var(--rise) * 0.2) calc(var(--rise) * 0.3) rgb(0 0 0 / 0.5);
   transition: left 0.12s;
 }
 
@@ -961,7 +1113,37 @@ html {
     0 0 0 3px var(--paper);
 }
 
+/*
+ * Links on the screen are real ones, so holding one still offers to open it in
+ * a new tab or copy its address.
+ */
+.lcd a {
+  -webkit-touch-callout: default;
+}
+
+/*
+ * iOS looks past a button that cannot be selected and picks the nearest text
+ * that can be, so on a touchscreen the desk round the console is off limits
+ * too. The booklet is for reading, and its text can still be copied.
+ */
+@media (pointer: coarse) {
+  .scene {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .booklet-pages {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 /* ----- shell colours ----------------------------------------------------- */
+
+/* Letters and arrows cut into the buttons: the ink, softened by the plastic. */
+.scene {
+  --btn-cut: color-mix(in srgb, var(--btn-ink) 72%, var(--btn));
+}
 
 .scene,
 .scene[data-shell='indigo'] {
@@ -1086,6 +1268,16 @@ html {
 
 .scene-hint .hint-touch {
   display: none;
+}
+
+@media (pointer: coarse) {
+  .scene-hint .hint-keys {
+    display: none;
+  }
+
+  .scene-hint .hint-touch {
+    display: inline;
+  }
 }
 
 .booklet > summary {
@@ -1458,9 +1650,19 @@ html {
 
 @media (max-width: 760px) and (orientation: portrait) {
   .scene {
-    --console-w: min(94vw, 430px);
+    /*
+     * As wide as fits, but never so tall that Start and Select leave the
+     * window: 80 pixels go to the name above and a gap below. A folding
+     * phone's outer screen is short for its width, so there height decides.
+     */
+    --console-w: clamp(
+      240px,
+      (100svh - var(--safe-t) - var(--safe-b) - 80px) / 1.58,
+      min(94vw - var(--safe-l) - var(--safe-r), 540px)
+    );
     grid-template-rows: auto auto auto auto;
-    padding-inline: 10px;
+    padding-right: max(10px, var(--safe-r));
+    padding-left: max(10px, var(--safe-l));
   }
 
   /* Name and tools share one row; a sixth swatch wraps the tools under it. */
@@ -1471,7 +1673,7 @@ html {
   }
 
   .nameplate h1 {
-    font-size: min(1.9rem, 6.6vw);
+    font-size: min(1.9rem, (100vw - var(--safe-l) - var(--safe-r)) * 0.066);
     white-space: nowrap;
   }
 
@@ -1544,6 +1746,7 @@ html {
   .gba {
     aspect-ratio: 100 / 158;
     transform: none;
+    --rise: 1.1cqw;
   }
 
   .gba-shell,
@@ -1742,24 +1945,12 @@ html {
     width: 31%;
   }
 
-  .gba-dpad::before,
-  .gba-dpad::after {
-    border-radius: 2cqw;
-    box-shadow:
-      0 1cqw 0 var(--btn-edge),
-      0 1.8cqw 1.6cqw rgb(0 0 0 / 0.35);
-  }
-
-  .gba-dpad[data-lean] {
-    transform: none;
-  }
-
   .gba-face {
     width: 17%;
-    font-size: 5cqw;
-    box-shadow:
-      0 1cqw 0 var(--btn-edge),
-      0 1.8cqw 1.6cqw rgb(0 0 0 / 0.35);
+  }
+
+  .gba-face .cap {
+    font-size: 6.4cqw;
   }
 
   .gba-face--a {
@@ -1773,6 +1964,7 @@ html {
   }
 
   .gba-pill {
+    --rise: 0.9cqw;
     top: 90.886%;
     width: 12%;
     height: 2.532%;
@@ -1814,6 +2006,90 @@ html {
     left: 78%;
     width: 14%;
     height: 2.15%;
+  }
+}
+
+/* ----- touchscreens on their side ---------------------------------------- */
+
+/*
+ * A phone turned sideways, or a folding one opened out, is wide and short: the
+ * shape of the console. So the console takes the full height, as if it were
+ * the thing in your hands, with the name and the tools in the space at its
+ * ends. The shelf and the booklet are a scroll away, as on a phone held
+ * upright. console.ts asks the same question before it lets a finger drag.
+ */
+@media (orientation: landscape) and (max-height: 640px) and (pointer: coarse) {
+  .scene {
+    --side: 84px;
+    /* With the shoulders and the shadow the stage is 0.65 of its width tall. */
+    --console-w: min(
+      100vw - max(10px, var(--safe-l)) - max(10px, var(--safe-r)) - 2 *
+        var(--side) - 12px,
+      (100svh - var(--safe-t) - var(--safe-b) - 16px) / 0.65
+    );
+    grid-template-rows: auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+    padding: calc(8px + var(--safe-t)) max(10px, var(--safe-r))
+      calc(18px + var(--safe-b)) max(10px, var(--safe-l));
+  }
+
+  .scene-top {
+    display: contents;
+  }
+
+  .nameplate {
+    grid-area: 1 / 1;
+    width: min-content;
+    justify-self: start;
+    padding-top: 6px;
+  }
+
+  .nameplate h1 {
+    font-size: 1.45rem;
+  }
+
+  .stage {
+    grid-area: 1 / 2;
+  }
+
+  .scene-tools {
+    grid-area: 1 / 3;
+    flex-direction: column;
+    align-self: start;
+    justify-self: end;
+    gap: 8px;
+    padding: 10px 6px 6px;
+  }
+
+  .swatches {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .shelf {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: safe center;
+    padding: 20px 12px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bay {
+    flex: none;
+  }
+
+  .shelf .cart {
+    touch-action: pan-x pan-y;
+  }
+
+  .scene-foot {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
+  .nameplate p,
+  .scene-tools p {
+    display: none;
   }
 }
 
@@ -1860,7 +2136,8 @@ html {
   .gba-shoulder,
   .gba-dpad,
   .gba-face,
-  .gba-pill {
+  .gba-pill,
+  .gba-power {
     filter: brightness(0.82) saturate(0.9);
   }
 

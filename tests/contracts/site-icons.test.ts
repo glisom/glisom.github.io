@@ -7,6 +7,7 @@ import {
   COLORS,
   HOME,
   HOME_SCALE,
+  LARGE_SCALE,
   TAB,
   TAB_SCALE,
   toPixels,
@@ -15,7 +16,12 @@ import {
 
 const publicDir = new URL('../../public/', import.meta.url);
 const dist = new URL('../../dist/', import.meta.url);
-const FILES = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
+const FILES = [
+  'favicon.svg',
+  'favicon-32.png',
+  'apple-touch-icon.png',
+  'icon-540.png',
+];
 
 /** A PNG's pixels as red, green, blue and alpha bytes. */
 async function decode(png: Buffer) {
@@ -50,7 +56,7 @@ describe('the icon drawings', () => {
 });
 
 describe('the icon files', () => {
-  it('are named the way the pages link to them', () => {
+  it('are named the way the pages and the manifest link to them', () => {
     expect(Object.keys(buildIcons())).toEqual(FILES);
   });
 
@@ -67,6 +73,10 @@ describe('the icon files', () => {
     expect(await decode(home)).toEqual(toPixels(HOME, HOME_SCALE));
     expect((await sharp(home).metadata()).hasAlpha).toBe(false);
     expect((await decode(home)).width).toBe(180);
+
+    const large = await readFile(new URL('icon-540.png', publicDir));
+    expect(await decode(large)).toEqual(toPixels(HOME, LARGE_SCALE));
+    expect((await sharp(large).metadata()).hasAlpha).toBe(false);
   });
 });
 
@@ -107,5 +117,41 @@ describe('built pages', () => {
     expect(await readFile(new URL('favicon.ico', dist))).toEqual(
       await readFile(new URL('favicon.ico', publicDir)),
     );
+  });
+
+  it('can be added to a home screen, with icons the size the manifest says', async () => {
+    const manifest = JSON.parse(
+      await readFile(new URL('site.webmanifest', dist), 'utf8'),
+    );
+    expect(manifest).toMatchObject({
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+    });
+    for (const { src, sizes } of manifest.icons) {
+      const { width, height } = await sharp(
+        await readFile(new URL(`.${src}`, dist)),
+      ).metadata();
+      expect(`${width}x${height}`, src).toBe(sizes);
+    }
+
+    // Only the console steps in from the camera and the home bar by itself.
+    for (const [path, edgeToEdge] of [
+      ['index.html', true],
+      ['2026/09/01/vampire.html', false],
+    ] as const) {
+      const $ = load(await readFile(new URL(path, dist), 'utf8'));
+      expect($('link[rel="manifest"]').attr('href'), path).toBe(
+        '/site.webmanifest',
+      );
+      expect(
+        $('meta[name="apple-mobile-web-app-title"]').attr('content'),
+        path,
+      ).toBe(manifest.short_name);
+      expect(
+        $('meta[name="viewport"]').attr('content')?.includes('cover'),
+        path,
+      ).toBe(edgeToEdge);
+    }
   });
 });

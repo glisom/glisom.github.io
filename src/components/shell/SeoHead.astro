@@ -15,7 +15,12 @@ const {
   updatedAt,
   noindex = false,
   themeColor = '#ffc93c',
-} = Astro.props as BaseLayoutProps & { themeColor?: string };
+  edgeToEdge = false,
+} = Astro.props as BaseLayoutProps & {
+  themeColor?: string;
+  /** The page runs under the camera and home bar, and steps in for them itself. */
+  edgeToEdge?: boolean;
+};
 
 /* The desk at night: --desk in the dark set of tokens.css. */
 const nightColor = '#0d0b24';
@@ -62,7 +67,10 @@ const serializedArticleJsonLd = articleJsonLd
   content={nightColor}
   media="(prefers-color-scheme: dark)"
 />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta
+  name="viewport"
+  content={`width=device-width, initial-scale=1${edgeToEdge ? ', viewport-fit=cover' : ''}`}
+/>
 <title>{title}</title>
 <meta name="description" content={metadataDescription} />
 <link rel="canonical" href={canonicalUrl} />
@@ -75,6 +83,8 @@ const serializedArticleJsonLd = articleJsonLd
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="apple-mobile-web-app-title" content={SITE.name} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta property="og:type" content={pageType} />
 <meta property="og:site_name" content={SITE.name} />
